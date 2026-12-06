@@ -74,6 +74,10 @@ function textOf(window) {
 
   // 2. Category filter changes the list
   {
+    // Ask the API first: the expected count for the category, so the check
+    // stays correct as more jobs are collected (it was 0 in Phase 5).
+    const catCount = (await (await fetch(`${API}/jobs/?category=${encodeURIComponent("AI and Data")}`)).json()).count;
+    const totalCount = (await (await fetch(`${API}/jobs/`)).json()).count;
     const { dom, errors } = await loadPage("/search");
     const { window } = dom;
     await waitFor(window, () => textOf(window).includes("jobs found"));
@@ -82,10 +86,13 @@ function textOf(window) {
     const setter = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, "value").set;
     setter.call(cat, "AI and Data");
     cat.dispatchEvent(new window.Event("change", { bubbles: true }));
-    // The API has 0 jobs in "AI and Data" right now, so a working filter
-    // must narrow the list from 20 down to 0.
-    const ok = await waitFor(window, () => textOf(window).includes("0 jobs found"));
-    ok ? pass('category filter "AI and Data" narrows list to 0') : fail("category filter", textOf(window).slice(0, 300));
+    // A working filter must narrow the list to exactly the API's count
+    // for this category (and below the unfiltered total).
+    const expected = `${catCount} job${catCount === 1 ? "" : "s"} found`;
+    const ok = await waitFor(window, () => textOf(window).includes(expected));
+    ok && catCount < totalCount
+      ? pass(`category filter "AI and Data" narrows list to ${catCount} (of ${totalCount})`)
+      : fail("category filter", textOf(window).slice(0, 300));
     if (errors.length) console.log("  js errors:", errors.slice(0, 2).join(" | "));
     window.close();
   }

@@ -120,7 +120,7 @@ export default function Sources() {
                   </span>
                 </div>
 
-                <dl className="mt-4 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-3">
+                <dl className="mt-4 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2 lg:grid-cols-4">
                   <div>
                     <dt className="text-stone-500">Last checked</dt>
                     <dd className="font-medium text-stone-900">{source.last_checked_at ? timeAgo(source.last_checked_at) : "Never"}</dd>
@@ -129,6 +129,12 @@ export default function Sources() {
                     <dt className="text-stone-500">Last successful sync</dt>
                     <dd className="font-medium text-stone-900">
                       {source.last_successful_sync ? formatDateTime(source.last_successful_sync) : "Never"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-stone-500">Next scheduled sync</dt>
+                    <dd className="font-medium text-stone-900">
+                      {source.next_scheduled_sync ? formatDateTime(source.next_scheduled_sync) : "Not scheduled"}
                     </dd>
                   </div>
                   <div>
