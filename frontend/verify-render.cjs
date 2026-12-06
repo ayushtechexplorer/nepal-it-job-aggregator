@@ -8,9 +8,10 @@ const { JSDOM, VirtualConsole } = require("jsdom");
 const BASE = "http://127.0.0.1:4173";
 
 const ROUTES = [
-  { path: "/", expect: ["Dashboard", "Total jobs", "Recently collected", "Analytics", "Jobs collected over time", "Jobs by category", "Jobs by source", "Jobs by location", "Experience-level distribution"] },
-  { path: "/search", expect: ["Search Jobs", "jobs found", "Frontend Developer", "Filters"] },
-  { path: "/search?q=Python", expect: ["Python", "jobs found"] },
+  { path: "/", expect: ["Dashboard", "Total jobs", "Recently collected", "Analytics", "Jobs collected over time", "Jobs by category", "Jobs by source", "Jobs by location", "Experience-level distribution", "Nepali companies only"] },
+  { path: "/search", expect: ["Search Jobs", "jobs found", "Nepali companies only", "Graphic Designer", "Digital Marketing Intern"] },
+  { path: "/search?nepali=0", expect: ["Search Jobs", "jobs found", "Frontend Developer"] },
+  { path: "/search?q=Python&nepali=0", expect: ["Python", "jobs found"] },
   { path: "/search?experience_level=Senior", expect: ["jobs found"] },
   { path: "/jobs/20", expect: ["Senior Platform Engineer", "Apply on Original Website", "Himalayas", "About this posting", "Copy link"] },
   { path: "/saved", expect: ["Saved Jobs", "All categories", "saved"] },

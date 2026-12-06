@@ -65,9 +65,9 @@ function setSelectValue(window, select, value) {
   };
   const pass = (name) => console.log(`[PASS] ${name}`);
 
-  // 1. Search submit narrows results
+  // 1. Search submit narrows results (toggle off, so the global list is searched)
   {
-    const { dom, errors } = await loadPage("/search");
+    const { dom, errors } = await loadPage("/search?nepali=0");
     const { window } = dom;
     await waitFor(window, () => textOf(window).includes("jobs found"));
     const input = window.document.querySelector('input[aria-label="Search jobs"]');
@@ -90,7 +90,7 @@ function setSelectValue(window, select, value) {
     // stays correct as more jobs are collected (it was 0 in Phase 5).
     const catCount = (await (await fetch(`${API}/jobs/?category=${encodeURIComponent("AI and Data")}`)).json()).count;
     const totalCount = (await (await fetch(`${API}/jobs/`)).json()).count;
-    const { dom, errors } = await loadPage("/search");
+    const { dom, errors } = await loadPage("/search?nepali=0");
     const { window } = dom;
     await waitFor(window, () => textOf(window).includes("jobs found"));
     const selects = [...window.document.querySelectorAll("select")];
@@ -148,10 +148,10 @@ function setSelectValue(window, select, value) {
     window.close();
   }
 
-  // 5. Filter chip appears, then Clear All restores the full list
+  // 5. Filter chip appears, then Clear All restores the full list (toggle off)
   {
     const totalCount = (await (await fetch(`${API}/jobs/`)).json()).count;
-    const { dom } = await loadPage("/search");
+    const { dom } = await loadPage("/search?nepali=0");
     const { window } = dom;
     await waitFor(window, () => textOf(window).includes("jobs found"));
     const selects = [...window.document.querySelectorAll("select")];
@@ -244,6 +244,87 @@ function setSelectValue(window, select, value) {
     if (created?.id) {
       await fetch(`${API}/applications/${created.id}/`, { method: "DELETE" });
     }
+  }
+
+  // 9. "Nepali companies only" toggle: ON by default (Nepali jobs only),
+  // OFF shows everything, ON again restores the Nepali list.
+  {
+    // Expected Nepali count, computed from the API per Nepali source so
+    // the check stays correct as more jobs are collected.
+    let nepaliCount = 0;
+    for (const name of ["JobsNepal", "InternSathi", "F3 Jobs"]) {
+      nepaliCount += (await (await fetch(`${API}/jobs/?source=${encodeURIComponent(name)}`)).json()).count;
+    }
+    const totalCount = (await (await fetch(`${API}/jobs/`)).json()).count;
+    const { dom, errors } = await loadPage("/search");
+    const { window } = dom;
+    await waitFor(window, () => textOf(window).includes("jobs found"));
+    const toggle = window.document.querySelector('button[aria-label="Nepali companies only"]');
+    const onOk =
+      toggle &&
+      toggle.getAttribute("aria-checked") === "true" &&
+      textOf(window).includes(`${nepaliCount} job${nepaliCount === 1 ? "" : "s"} found`) &&
+      !textOf(window).includes("Frontend Developer");
+    let offOk = false;
+    let backOk = false;
+    if (onOk) {
+      toggle.click();
+      offOk = await waitFor(
+        window,
+        () =>
+          textOf(window).includes(`${totalCount} jobs found`) &&
+          textOf(window).includes("Frontend Developer"),
+      );
+    }
+    if (offOk) {
+      toggle.click();
+      backOk = await waitFor(window, () =>
+        textOf(window).includes(`${nepaliCount} job${nepaliCount === 1 ? "" : "s"} found`),
+      );
+    }
+    onOk && offOk && backOk
+      ? pass(`Nepali toggle defaults ON (${nepaliCount} jobs), OFF shows all ${totalCount}`)
+      : fail("Nepali companies only toggle", textOf(window).slice(0, 300));
+    if (errors.length) console.log("  js errors:", errors.slice(0, 2).join(" | "));
+    window.close();
+  }
+
+  // 10. Date filters are gone: no date inputs, no "Posted after" / "Deadline before"
+  {
+    const { dom } = await loadPage("/search");
+    const { window } = dom;
+    await waitFor(window, () => textOf(window).includes("jobs found"));
+    const t = textOf(window);
+    const ok =
+      !window.document.querySelector('input[type="date"]') &&
+      !t.includes("Posted after") &&
+      !t.includes("Deadline before");
+    ok ? pass("date filters removed (no date inputs)") : fail("date filters removed", t.slice(0, 300));
+    window.close();
+  }
+
+  // 11. Filters are inline: Category / Location / Source selects visible
+  // directly under the search input, no hidden filter panel to open.
+  {
+    const { dom } = await loadPage("/search");
+    const { window } = dom;
+    await waitFor(window, () => textOf(window).includes("jobs found"));
+    const hasSelects = ["Category", "Location", "Source"].every((label) =>
+      window.document.querySelector(`select[aria-label="${label}"]`),
+    );
+    const noPanelButton = ![...window.document.querySelectorAll("button")].some(
+      (b) => b.textContent.trim() === "Filters",
+    );
+    const noRemoved = ["Job type", "Experience level", "Work arrangement"].every(
+      (label) => !window.document.querySelector(`select[aria-label="${label}"]`),
+    );
+    hasSelects && noPanelButton && noRemoved
+      ? pass("inline filter bar (Category / Location / Source, no sidebar)")
+      : fail(
+          "inline filter bar",
+          `selects=${hasSelects} noPanelBtn=${noPanelButton} noRemoved=${noRemoved}`,
+        );
+    window.close();
   }
 
   console.log(allOk ? "ALL INTERACTION CHECKS PASSED" : "SOME CHECKS FAILED");

@@ -12,6 +12,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api, formatDate, timeAgo } from "../api/client";
 import { useAllJobs, useApiError, useBookmarks } from "../hooks";
+import FilterBar, { NEPALI_SOURCES } from "../components/FilterBar";
 import JobCard from "../components/JobCard";
 import QuickView from "../components/QuickView";
 import StatCard from "../components/StatCard";
@@ -36,6 +37,9 @@ export default function Dashboard() {
   const [query, setQuery] = useState("");
   const [range, setRange] = useState(14);
   const [quickView, setQuickView] = useState(null);
+  const [dashFilters, setDashFilters] = useState({ category: "", location: "", source: "" });
+  const [nepali, setNepali] = useState(true);
+  const [sources, setSources] = useState([]);
   const { error, showError } = useApiError();
   const { savedMap, toggleSave } = useBookmarks();
   const { jobs: allJobs, loading: chartsLoading } = useAllJobs();
@@ -63,9 +67,27 @@ export default function Dashboard() {
     };
   }, [showError]);
 
+  useEffect(() => {
+    api.getSources().then((data) => setSources(data.results || [])).catch(() => {});
+  }, []);
+
   const submitSearch = (e) => {
     e.preventDefault();
-    navigate(query.trim() ? `/search?q=${encodeURIComponent(query.trim())}` : "/search");
+    const params = new URLSearchParams();
+    if (query.trim()) params.set("q", query.trim());
+    Object.entries(dashFilters).forEach(([key, value]) => {
+      if (value) params.set(key, value);
+    });
+    if (!nepali) params.set("nepali", "0");
+    const qs = params.toString();
+    navigate(qs ? `/search?${qs}` : "/search");
+  };
+
+  const handleToggleNepali = (on) => {
+    setNepali(on);
+    if (on && dashFilters.source && !NEPALI_SOURCES.includes(dashFilters.source)) {
+      setDashFilters((f) => ({ ...f, source: "" }));
+    }
   };
 
   const handleToggleSave = async (job) => {
@@ -91,23 +113,32 @@ export default function Dashboard() {
 
       {error && <ErrorBanner message={`Could not load the dashboard: ${error}`} />}
 
-      <form onSubmit={submitSearch} className="flex gap-2" role="search">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search Python Developer, Django, React…"
-            aria-label="Search jobs"
-            className="w-full rounded-lg border border-line bg-surface py-2.5 pl-10 pr-3 text-sm text-ink outline-none transition-colors placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/20"
-          />
+      <form onSubmit={submitSearch} className="space-y-3" role="search">
+        <div className="flex gap-2">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search Python Developer, Django, React…"
+              aria-label="Search jobs"
+              className="w-full rounded-lg border border-line bg-surface py-2.5 pl-10 pr-3 text-sm text-ink outline-none transition-colors placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/20"
+            />
+          </div>
+          <button
+            type="submit"
+            className="rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-emerald-700"
+          >
+            Search
+          </button>
         </div>
-        <button
-          type="submit"
-          className="rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-emerald-700"
-        >
-          Search
-        </button>
+        <FilterBar
+          filters={dashFilters}
+          onChange={(patch) => setDashFilters((f) => ({ ...f, ...patch }))}
+          nepali={nepali}
+          onToggleNepali={handleToggleNepali}
+          sources={sources}
+        />
       </form>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

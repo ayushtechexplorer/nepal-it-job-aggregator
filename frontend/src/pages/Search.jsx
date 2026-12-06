@@ -1,7 +1,8 @@
-import { Search as SearchIcon, SlidersHorizontal, X } from "lucide-react";
+import { Search as SearchIcon, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { api } from "../api/client";
+import FilterBar, { NEPALI_SOURCES } from "../components/FilterBar";
 import JobCard from "../components/JobCard";
 import Pagination from "../components/Pagination";
 import QuickView from "../components/QuickView";
@@ -9,7 +10,6 @@ import { Chip, EmptyState, ErrorBanner, Skeleton } from "../components/ui";
 import { useToast } from "../context/ToastContext";
 import { useApiError, useBookmarks, useDebounce } from "../hooks";
 
-const CATEGORIES = ["Web Development", "Software Development", "Python and Backend", "AI and Data", "Other IT Roles"];
 const JOB_TYPES = [
   { value: "full-time", label: "Full-time" },
   { value: "part-time", label: "Part-time" },
@@ -17,15 +17,18 @@ const JOB_TYPES = [
   { value: "contract", label: "Contract" },
   { value: "not specified", label: "Not specified" },
 ];
-const EXPERIENCE = ["Internship", "Fresher", "Entry-level", "Junior", "Mid-level", "Senior", "Experienced", "Not specified"];
-const ARRANGEMENTS = ["On-site", "Hybrid", "Remote", "Not specified"];
 const SORTS = [
   { value: "newest", label: "Newest first" },
   { value: "oldest", label: "Oldest first" },
   { value: "deadline", label: "Deadline approaching" },
   { value: "relevant", label: "Most relevant" },
 ];
+const PAGE_SIZE = 20;
 
+// The Job type / Experience / Arrangement dropdowns were removed from
+// the UI at the user's request, but their URL params still work (the
+// dashboard stat cards link here with them, and the backend still
+// filters on them) — so they stay in the filter state and the chips.
 const EMPTY_FILTERS = {
   category: "",
   job_type: "",
@@ -33,8 +36,6 @@ const EMPTY_FILTERS = {
   work_arrangement: "",
   location: "",
   source: "",
-  posted_after: "",
-  deadline_before: "",
   sort: "newest",
 };
 
@@ -45,8 +46,6 @@ const FILTER_LABELS = {
   work_arrangement: "Arrangement",
   location: "Location",
   source: "Source",
-  posted_after: "Posted after",
-  deadline_before: "Deadline before",
 };
 
 function readParams(searchParams) {
@@ -55,19 +54,82 @@ function readParams(searchParams) {
     const v = searchParams.get(key);
     if (v) f[key] = v;
   });
-  return { q: searchParams.get("q") || "", filters: f, page: Number(searchParams.get("page") || 1) };
+  return {
+    q: searchParams.get("q") || "",
+    filters: f,
+    page: Number(searchParams.get("page") || 1),
+    // Nepali companies only is ON by default; ?nepali=0 turns it off.
+    nepali: searchParams.get("nepali") !== "0",
+  };
+}
+
+const dateOf = (job) => job.posted_date || job.collected_at || "";
+
+function sortJobsClient(jobs, sort) {
+  const arr = [...jobs];
+  if (sort === "oldest") {
+    arr.sort((a, b) =>
+      dateOf(a) < dateOf(b) ? -1 : dateOf(a) > dateOf(b) ? 1 : a.id - b.id,
+    );
+  } else if (sort === "deadline") {
+    arr.sort((a, b) => {
+      const da = a.deadline || "9999";
+      const db = b.deadline || "9999";
+      return da < db ? -1 : da > db ? 1 : 0;
+    });
+  } else if (sort === "relevant") {
+    // Keep the API's relevance order within each source.
+  } else {
+    arr.sort((a, b) =>
+      dateOf(a) > dateOf(b) ? -1 : dateOf(a) < dateOf(b) ? 1 : b.id - a.id,
+    );
+  }
+  return arr;
+}
+
+/** Nepali portals only, fetched per source (the API filters by one
+    source at a time) and merged, de-duplicated and sorted here. */
+async function fetchNepaliJobs(q, filters) {
+  const base = {};
+  ["category", "job_type", "experience_level", "work_arrangement", "location"].forEach(
+    (key) => {
+      if (filters[key]) base[key] = filters[key];
+    },
+  );
+  const out = [];
+  // A chosen Nepali source narrows to that source alone; otherwise all three.
+  const names = filters.source ? [filters.source] : NEPALI_SOURCES;
+  for (const name of names) {
+    let page = 1;
+    for (;;) {
+      const params = { ...base, source: name, page, page_size: 100 };
+      const data = q
+        ? await api.searchJobs(q, params)
+        : await api.listJobs(params);
+      out.push(...(data.results || []));
+      if (!data.next || page >= 10) break;
+      page += 1;
+    }
+  }
+  const seen = new Set();
+  const deduped = out.filter((job) =>
+    seen.has(job.id) ? false : (seen.add(job.id), true),
+  );
+  return sortJobsClient(deduped, filters.sort);
 }
 
 export default function Search() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { q, filters, page } = useMemo(() => readParams(searchParams), [searchParams]);
+  const { q, filters, page, nepali } = useMemo(
+    () => readParams(searchParams),
+    [searchParams],
+  );
   const [queryInput, setQueryInput] = useState(q);
   const debouncedQuery = useDebounce(queryInput, 300);
   const [jobs, setJobs] = useState([]);
   const [count, setCount] = useState(0);
   const [loading, setLoading] = useState(false);
   const [sources, setSources] = useState([]);
-  const [filtersOpen, setFiltersOpen] = useState(false);
   const [quickView, setQuickView] = useState(null);
   const { error, showError, setError } = useApiError();
   const { savedMap, toggleSave } = useBookmarks();
@@ -94,16 +156,25 @@ export default function Search() {
   const fetchJobs = useCallback(async () => {
     setLoading(true);
     setError("");
-    const params = { page, sort: filters.sort };
-    Object.entries(filters).forEach(([key, value]) => {
-      if (key !== "sort" && value) params[key] = value;
-    });
     try {
-      const data = q.trim()
-        ? await api.searchJobs(q.trim(), params)
-        : await api.listJobs(params);
-      setJobs(data.results || []);
-      setCount(data.count || 0);
+      if (nepali) {
+        const all = await fetchNepaliJobs(q.trim(), filters);
+        setCount(all.length);
+        // Clamp the page so a short Nepali list never shows an empty page.
+        const totalPages = Math.max(1, Math.ceil(all.length / PAGE_SIZE));
+        const safePage = Math.min(page, totalPages);
+        setJobs(all.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE));
+      } else {
+        const params = { page, sort: filters.sort };
+        Object.entries(filters).forEach(([key, value]) => {
+          if (key !== "sort" && value) params[key] = value;
+        });
+        const data = q.trim()
+          ? await api.searchJobs(q.trim(), params)
+          : await api.listJobs(params);
+        setJobs(data.results || []);
+        setCount(data.count || 0);
+      }
     } catch (err) {
       showError(err);
       setJobs([]);
@@ -111,7 +182,7 @@ export default function Search() {
     } finally {
       setLoading(false);
     }
-  }, [q, filters, page, setError, showError]);
+  }, [q, filters, page, nepali, setError, showError]);
 
   useEffect(() => {
     fetchJobs();
@@ -125,6 +196,15 @@ export default function Search() {
     });
     if (resetPage) next.delete("page");
     setSearchParams(next);
+  };
+
+  const handleToggleNepali = (on) => {
+    const patch = { nepali: on ? "" : "0" };
+    // A non-Nepali source makes no sense with the toggle on.
+    if (on && filters.source && !NEPALI_SOURCES.includes(filters.source)) {
+      patch.source = "";
+    }
+    updateParams(patch);
   };
 
   const handleToggleSave = async (job) => {
@@ -148,14 +228,12 @@ export default function Search() {
     activeChips.push({ key, label: `${FILTER_LABELS[key]}: ${label}` });
   });
 
+  // Clear All clears the search and filters but keeps the listing scope
+  // (the Nepali toggle) as the user set it.
   const clearAll = () => {
     setQueryInput("");
-    setSearchParams({});
+    setSearchParams(nepali ? {} : { nepali: "0" });
   };
-
-  const selectCls =
-    "w-full rounded-lg border border-line bg-surface px-2 py-2 text-sm text-ink outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/20";
-  const labelCls = "mb-1 block text-xs font-medium text-muted";
 
   return (
     <div className="space-y-5">
@@ -190,6 +268,15 @@ export default function Search() {
         </button>
       </form>
 
+      {/* Filters shown directly beneath the search input. */}
+      <FilterBar
+        filters={filters}
+        onChange={(patch) => updateParams(patch)}
+        nepali={nepali}
+        onToggleNepali={handleToggleNepali}
+        sources={sources}
+      />
+
       {/* Active filters as removable chips */}
       {activeChips.length > 0 && (
         <div className="flex flex-wrap items-center gap-2" aria-label="Active filters">
@@ -217,165 +304,70 @@ export default function Search() {
         </div>
       )}
 
-      <div className="grid gap-5 lg:grid-cols-[248px_1fr]">
-        <aside
-          className={`h-fit rounded-xl border border-line bg-surface p-4 shadow-sm lg:sticky lg:top-[65px] ${
-            filtersOpen ? "block" : "hidden lg:block"
-          }`}
-        >
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-ink">Filters</h2>
-            {activeChips.length > 0 && (
-              <button
-                type="button"
-                onClick={clearAll}
-                className="flex items-center gap-1 text-xs font-medium text-accent-ink hover:underline"
-              >
-                <X className="h-3 w-3" /> Clear all
-              </button>
-            )}
-          </div>
-          <div className="space-y-4">
-            <label className="block">
-              <span className={labelCls}>Category</span>
-              <select value={filters.category} onChange={(e) => updateParams({ category: e.target.value })} className={selectCls}>
-                <option value="">All categories</option>
-                {CATEGORIES.map((c) => (
-                  <option key={c} value={c}>{c}</option>
-                ))}
-              </select>
-            </label>
-            <label className="block">
-              <span className={labelCls}>Job type</span>
-              <select value={filters.job_type} onChange={(e) => updateParams({ job_type: e.target.value })} className={selectCls}>
-                <option value="">All types</option>
-                {JOB_TYPES.map((t) => (
-                  <option key={t.value} value={t.value}>{t.label}</option>
-                ))}
-              </select>
-            </label>
-            <label className="block">
-              <span className={labelCls}>Experience level</span>
-              <select value={filters.experience_level} onChange={(e) => updateParams({ experience_level: e.target.value })} className={selectCls}>
-                <option value="">All levels</option>
-                {EXPERIENCE.map((x) => (
-                  <option key={x} value={x}>{x}</option>
-                ))}
-              </select>
-            </label>
-            <label className="block">
-              <span className={labelCls}>Work arrangement</span>
-              <select value={filters.work_arrangement} onChange={(e) => updateParams({ work_arrangement: e.target.value })} className={selectCls}>
-                <option value="">Any arrangement</option>
-                {ARRANGEMENTS.map((a) => (
-                  <option key={a} value={a}>{a}</option>
-                ))}
-              </select>
-            </label>
-            <label className="block">
-              <span className={labelCls}>Location</span>
-              <input
-                value={filters.location}
-                onChange={(e) => updateParams({ location: e.target.value })}
-                placeholder="Kathmandu, Remote…"
-                className={selectCls}
-              />
-            </label>
-            <label className="block">
-              <span className={labelCls}>Source</span>
-              <select value={filters.source} onChange={(e) => updateParams({ source: e.target.value })} className={selectCls}>
-                <option value="">All sources</option>
-                {sources.map((s) => (
-                  <option key={s.id} value={s.source_name}>{s.source_name}</option>
-                ))}
-              </select>
-            </label>
-            <label className="block">
-              <span className={labelCls}>Posted after</span>
-              <input type="date" value={filters.posted_after} onChange={(e) => updateParams({ posted_after: e.target.value })} className={selectCls} />
-            </label>
-            <label className="block">
-              <span className={labelCls}>Deadline before</span>
-              <input type="date" value={filters.deadline_before} onChange={(e) => updateParams({ deadline_before: e.target.value })} className={selectCls} />
-            </label>
-          </div>
-        </aside>
-
-        <section>
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <p className="text-sm text-ink-2" aria-live="polite">
-              {loading
-                ? "Searching…"
-                : `${count} job${count === 1 ? "" : "s"} found${q ? ` for “${q}”` : ""}`}
-            </p>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setFiltersOpen((v) => !v)}
-                aria-expanded={filtersOpen}
-                className="flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-medium text-ink-2 transition-colors hover:border-accent hover:text-accent-ink lg:hidden"
-              >
-                <SlidersHorizontal className="h-4 w-4" />
-                Filters
-                {activeChips.length > 0 && (
-                  <span className="rounded-full bg-accent-soft px-1.5 text-xs font-semibold text-accent-ink">
-                    {activeChips.length}
-                  </span>
-                )}
-              </button>
-              <label className="flex items-center gap-2 text-sm text-ink-2">
-                Sort by
-                <select
-                  value={filters.sort}
-                  onChange={(e) => updateParams({ sort: e.target.value })}
-                  className="rounded-lg border border-line bg-surface px-2 py-1.5 text-sm text-ink outline-none focus:border-accent"
-                >
-                  {SORTS.map((s) => (
-                    <option key={s.value} value={s.value}>{s.label}</option>
-                  ))}
-                </select>
-              </label>
-            </div>
-          </div>
-
-          {error && <ErrorBanner message={`Search failed: ${error}`} />}
-
-          {loading ? (
-            <div className="grid gap-3">
-              <Skeleton className="h-40" />
-              <Skeleton className="h-40" />
-              <Skeleton className="h-40" />
-            </div>
-          ) : jobs.length === 0 && !error ? (
-            <EmptyState
-              icon={SearchIcon}
-              title="No jobs match"
-              body="Try a different search term or clear some filters."
-              action={
-                activeChips.length > 0 ? (
-                  <button
-                    type="button"
-                    onClick={clearAll}
-                    className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700"
-                  >
-                    Clear all filters
-                  </button>
-                ) : null
-              }
-            />
-          ) : (
-            <div className="grid gap-3">
-              {jobs.map((job) => (
-                <JobCard key={job.id} job={job} saved={savedMap.has(job.id)} onToggleSave={handleToggleSave} onQuickView={setQuickView} />
+      <section>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm text-ink-2" aria-live="polite">
+            {loading
+              ? "Searching…"
+              : `${count} job${count === 1 ? "" : "s"} found${q ? ` for “${q}”` : ""}${
+                  nepali ? " from Nepali companies" : ""
+                }`}
+          </p>
+          <label className="flex items-center gap-2 text-sm text-ink-2">
+            Sort by
+            <select
+              value={filters.sort}
+              onChange={(e) => updateParams({ sort: e.target.value })}
+              className="rounded-lg border border-line bg-surface px-2 py-1.5 text-sm text-ink outline-none focus:border-accent"
+            >
+              {SORTS.map((s) => (
+                <option key={s.value} value={s.value}>{s.label}</option>
               ))}
-            </div>
-          )}
+            </select>
+          </label>
+        </div>
 
-          <div className="mt-4">
-            <Pagination count={count} page={page} pageSize={20} onPage={(p) => updateParams({ page: String(p) }, false)} />
+        {error && <ErrorBanner message={`Search failed: ${error}`} />}
+
+        {loading ? (
+          <div className="grid gap-3">
+            <Skeleton className="h-40" />
+            <Skeleton className="h-40" />
+            <Skeleton className="h-40" />
           </div>
-        </section>
-      </div>
+        ) : jobs.length === 0 && !error ? (
+          <EmptyState
+            icon={SearchIcon}
+            title="No jobs match"
+            body={
+              nepali
+                ? "No Nepali-company jobs match. Try a different search term, clear some filters, or turn off “Nepali companies only” to see all sources."
+                : "Try a different search term or clear some filters."
+            }
+            action={
+              activeChips.length > 0 || nepali ? (
+                <button
+                  type="button"
+                  onClick={clearAll}
+                  className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700"
+                >
+                  Clear all filters
+                </button>
+              ) : null
+            }
+          />
+        ) : (
+          <div className="grid gap-3">
+            {jobs.map((job) => (
+              <JobCard key={job.id} job={job} saved={savedMap.has(job.id)} onToggleSave={handleToggleSave} onQuickView={setQuickView} />
+            ))}
+          </div>
+        )}
+
+        <div className="mt-4">
+          <Pagination count={count} page={page} pageSize={PAGE_SIZE} onPage={(p) => updateParams({ page: String(p) }, false)} />
+        </div>
+      </section>
 
       <QuickView
         job={quickView}
