@@ -520,6 +520,27 @@ class SourceTests(ApiTestData):
         response = self.client.get("/api/sources/logs/", {"source": "Himalayas"})
         self.assertEqual(response.json()["count"], 1)
 
+    def test_toggle_disables_and_reenables(self):
+        response = self.client.post(f"/api/sources/{self.source.id}/toggle/")
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.json()["is_enabled"])
+        response = self.client.post(f"/api/sources/{self.source.id}/toggle/")
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()["is_enabled"])
+
+    def test_toggle_refuses_prohibited_source(self):
+        response = self.client.post(
+            f"/api/sources/{self.prohibited.id}/toggle/"
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("cannot be enabled", response.json()["detail"])
+        self.prohibited.refresh_from_db()
+        self.assertFalse(self.prohibited.is_enabled)
+
+    def test_toggle_missing_source_is_404(self):
+        response = self.client.post("/api/sources/99999/toggle/")
+        self.assertEqual(response.status_code, 404)
+
 
 class SyncTests(ApiTestData):
     def test_sync_refuses_prohibited_source(self):

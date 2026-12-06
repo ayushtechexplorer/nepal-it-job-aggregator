@@ -9,6 +9,7 @@ disabled / unregistered sources before any collection runs.
 import threading
 from datetime import date, timedelta
 
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import F, Max, Q
 from django.utils import timezone
 from rest_framework import status, viewsets
@@ -452,6 +453,28 @@ class SourceViewSet(viewsets.ReadOnlyModelViewSet):
                 status=status.HTTP_202_ACCEPTED,
             )
         return Response(ScraperLogSerializer(log).data)
+
+    @action(detail=True, methods=["post"])
+    def toggle(self, request, pk=None):
+        """Enable/disable automated collection for a source.
+
+        Added in Phase 5: the Source Management page needs this.
+        The model guard refuses enabling a source whose permission
+        status is not Authorized / Public access permitted — the
+        refusal comes back as a 400, never as a silent no-op.
+        """
+        source = self.get_object()
+        source.is_enabled = not source.is_enabled
+        try:
+            source.save()
+        except DjangoValidationError as exc:
+            message = getattr(exc, "message_dict", {}).get(
+                "is_enabled", [str(exc)]
+            )[0]
+            return Response(
+                {"detail": message}, status=status.HTTP_400_BAD_REQUEST
+            )
+        return Response(SourceSerializer(source).data)
 
 
 # --- bookmarks and applications ----------------------------------------------

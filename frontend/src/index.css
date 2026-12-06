@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+/* Minimalist theme: white / light-grey surfaces, dark text, green accent.
+   No gradients, no heavy animation. */
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background-color: #f6f6f4;
+  color: #1c1917;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
