@@ -35,6 +35,8 @@ from scrapers.base_scraper import (
     SourceNotCollectable,
     SourceNotRegistered,
 )
+from scheduler import locks as scheduler_locks
+from scheduler.locks import SyncAlreadyRunning
 from .pagination import StandardPagination
 from .serializers import (
     ApplicationSerializer,
@@ -346,8 +348,16 @@ def trigger_sync(source: Source):
     Returns the ScraperLog row for the run, or None if the run is still
     going after the wait (the caller answers 202 then). The collector
     itself writes the log row.
+
+    Raises SyncAlreadyRunning when the scheduler (or another manual
+    sync) is already collecting this source — the per-source lock is
+    shared between this process and the scheduler process.
     """
     scraper = source_registry.get_scraper(source)
+    if not scheduler_locks.acquire_sync_lock(source):
+        raise SyncAlreadyRunning(
+            f"A sync is already running for {source.source_name}."
+        )
     outcome = {}
 
     def _run():
@@ -355,6 +365,8 @@ def trigger_sync(source: Source):
             scraper.collect()
         except Exception as exc:  # collect() normally logs its own failures
             outcome["error"] = str(exc)
+        finally:
+            scheduler_locks.release_sync_lock(source)
 
     thread = threading.Thread(
         target=_run, daemon=True, name=f"sync-{source.source_name}"
@@ -441,6 +453,17 @@ class SourceViewSet(viewsets.ReadOnlyModelViewSet):
         except (SourceNotCollectable, SourceDisabled, SourceNotRegistered) as exc:
             return Response(
                 {"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST
+            )
+        except SyncAlreadyRunning as exc:
+            # A scheduled run (or another manual sync) holds this
+            # source's lock — no overlap, just report it as in progress.
+            return Response(
+                {
+                    "detail": (
+                        f"{exc} Check /api/sources/logs/ for the result."
+                    )
+                },
+                status=status.HTTP_202_ACCEPTED,
             )
         if log is None:
             return Response(

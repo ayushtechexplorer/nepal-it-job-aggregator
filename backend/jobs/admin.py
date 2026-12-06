@@ -37,7 +37,7 @@ class JobAdmin(admin.ModelAdmin):
         "is_verified",
     )
     search_fields = ("title", "normalized_title", "company_name", "location")
-    readonly_fields = ("collected_at", "created_at", "updated_at")
+    readonly_fields = ("collected_at", "created_at", "updated_at", "missed_checks")
     date_hierarchy = "posted_date"
 
 
@@ -59,6 +59,9 @@ class SourceAdmin(admin.ModelAdmin):
     readonly_fields = (
         "last_checked_at",
         "last_successful_sync",
+        "next_scheduled_sync",
+        "is_syncing",
+        "sync_started_at",
         "total_jobs_found",
         "total_jobs_added",
     )
@@ -81,6 +84,9 @@ class SourceAdmin(admin.ModelAdmin):
                     "collection_interval",
                     "last_checked_at",
                     "last_successful_sync",
+                    "next_scheduled_sync",
+                    "is_syncing",
+                    "sync_started_at",
                     "last_error",
                     "total_jobs_found",
                     "total_jobs_added",

@@ -87,6 +87,8 @@ class SourceSerializer(serializers.ModelSerializer):
             "collection_interval",
             "last_checked_at",
             "last_successful_sync",
+            "next_scheduled_sync",
+            "is_syncing",
             "last_error",
             "total_jobs_found",
             "total_jobs_added",

@@ -6,6 +6,7 @@ Secrets live in the repo-root .env file — never commit it.
 """
 
 import os
+import tempfile
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
@@ -37,6 +38,7 @@ INSTALLED_APPS = [
     "corsheaders",
     "jobs",
     "api",
+    "scheduler",
 ]
 
 MIDDLEWARE = [
@@ -134,3 +136,17 @@ REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 20,
 }
+
+# Scheduler (Phase 6). A listing missing from its source counts as
+# unavailable only after this many consecutive successful checks
+# without seeing it (architecture §8; default 3).
+JOB_MISSING_CHECKS_BEFORE_INACTIVE = int(
+    os.environ.get("JOB_MISSING_CHECKS_BEFORE_INACTIVE", "3")
+)
+
+# Directory for the run_scheduler process lock file (one scheduler
+# process at a time). Overridable for tests via SCHEDULER_LOCK_DIR.
+SCHEDULER_LOCK_DIR = os.environ.get(
+    "SCHEDULER_LOCK_DIR",
+    str(Path(tempfile.gettempdir()) / "nepal-it-job-finder"),
+)

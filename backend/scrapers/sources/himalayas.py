@@ -144,10 +144,15 @@ class HimalayasScraper(BaseScraper):
         """
         kept: list[dict] = []
         seen_guids: set[str] = set()
+        # True only when the walk ends because the API ran out of jobs
+        # (an empty page) — hitting max_pages/max_jobs means the feed was
+        # truncated, so the run is NOT complete (see BaseScraper.collect).
+        self._fetch_complete = False
         for page in range(1, self.max_pages + 1):
             payload = self._get(SEARCH_API, params={"country": "NP", "page": page})
             jobs = payload.get("jobs") or []
             if not jobs:
+                self._fetch_complete = True
                 break
             for raw in jobs:
                 if len(kept) >= self.max_jobs:

@@ -133,6 +133,13 @@ class Job(models.Model):
     # Cross-source duplicates: links to the same vacancy on other platforms.
     # (Architecture §4, decided in Phase 2: a JSON list on the Job.)
     other_source_links = models.JSONField(default=list, blank=True)
+    # Phase 6: consecutive successful checks that did not see this
+    # listing. At JOB_MISSING_CHECKS_BEFORE_INACTIVE it counts as
+    # unavailable and is_active becomes False.
+    missed_checks = models.PositiveIntegerField(
+        default=0,
+        help_text="Consecutive successful checks that did not see this listing.",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -215,6 +222,15 @@ class Source(models.Model):
     last_error = models.TextField(blank=True, default="")
     total_jobs_found = models.PositiveIntegerField(default=0)
     total_jobs_added = models.PositiveIntegerField(default=0)
+    # Phase 6: per-source sync lock (architecture §6 — a Source.is_syncing
+    # flag). Set atomically while a collection runs (scheduler process or
+    # manual API sync) so the same source never collects twice at once.
+    # A stale flag (crashed run) is reclaimed by age; see scheduler.locks.
+    is_syncing = models.BooleanField(default=False)
+    sync_started_at = models.DateTimeField(null=True, blank=True)
+    # Phase 6: next scheduled run, recorded by the scheduler so the
+    # dashboard can show it (updated after every run and at startup).
+    next_scheduled_sync = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["source_name"]

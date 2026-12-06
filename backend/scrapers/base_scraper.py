@@ -244,6 +244,12 @@ class BaseScraper:
             "duplicates_found": 0,
             "errors": 0,
             "error_message": "",
+            # True only when the fetch walked the source's whole listing
+            # set (set by the scraper via _fetch_complete). The Phase 6
+            # scheduler applies the disappeared-listing sweep only on a
+            # complete run — a bounded page walk cannot prove a listing
+            # is gone.
+            "complete": False,
         }
         log = None
         if not self.dry_run:
@@ -254,6 +260,7 @@ class BaseScraper:
         try:
             self._check_permitted()
             raw_jobs = self.fetch_jobs()
+            result["complete"] = bool(getattr(self, "_fetch_complete", False))
         except (SourceNotCollectable, SourceDisabled) as exc:
             result.update(status=ScraperLogStatus.SKIPPED, error_message=str(exc))
             return self._finish(log, result, started)
