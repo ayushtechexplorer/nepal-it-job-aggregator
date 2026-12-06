@@ -82,7 +82,7 @@ class Command(BaseCommand):
                 collection_method=scraper_cls.collection_method,
                 permission_status=scraper_cls.permission_status,
                 is_enabled=True,
-                collection_interval=60,
+                collection_interval=scraper_cls.default_collection_interval,
             )
             self.stdout.write(f"Created Source row for {source.source_name}.")
 

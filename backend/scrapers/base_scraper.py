@@ -77,9 +77,15 @@ class BaseScraper:
     # Visible credit the source's terms require (licence condition).
     attribution: str = ""
     attribution_url: str = ""
+    # Minutes between scheduled syncs for a newly created Source row.
+    # Remotive overrides this to 360 (its terms allow max 4 calls/day).
+    default_collection_interval: int = 60
 
     request_delay: float = REQUEST_DELAY_SECONDS
     max_retries: int = MAX_RETRIES
+    # Slow servers may need a longer read timeout (JobsNepal: 60s).
+    connect_timeout: int = CONNECT_TIMEOUT
+    read_timeout: int = READ_TIMEOUT
 
     USER_AGENT = (
         "NepalITJobFinder/0.1 (local personal job aggregator; "
@@ -164,10 +170,13 @@ class BaseScraper:
         if self.request_delay > 0:
             time.sleep(self.request_delay)
 
-    def _get(self, url: str, params: dict | None = None) -> dict:
+    def _request(
+        self, url: str, params: dict | None = None, accept: str = "application/json"
+    ):
         """One GET with timeout, one retry for transient errors only.
 
         403/429 raise BlockedError immediately (never retried).
+        Returns the raw response; callers decode it.
         """
         self._sleep_delay()
         last_error: Exception | None = None
@@ -176,10 +185,10 @@ class BaseScraper:
                 response = self.session.get(
                     url,
                     params=params,
-                    timeout=(CONNECT_TIMEOUT, READ_TIMEOUT),
+                    timeout=(self.connect_timeout, self.read_timeout),
                     headers={
                         "User-Agent": self.USER_AGENT,
-                        "Accept": "application/json",
+                        "Accept": accept,
                     },
                 )
             except (requests.ConnectionError, requests.Timeout) as exc:
@@ -204,11 +213,25 @@ class BaseScraper:
                 raise requests.HTTPError(
                     f"HTTP {response.status_code} from {url}", response=response
                 )
-            try:
-                return response.json()
-            except ValueError as exc:
-                raise ScraperError(f"non-JSON response from {url}: {exc}") from exc
+            return response
         raise last_error  # pragma: no cover - loop always raises first
+
+    def _get(self, url: str, params: dict | None = None) -> dict:
+        """One JSON GET (see _request for the retry/block rules)."""
+        try:
+            return self._request(url, params).json()
+        except ValueError as exc:
+            raise ScraperError(f"non-JSON response from {url}: {exc}") from exc
+
+    def _get_text(
+        self, url: str, params: dict | None = None, accept: str = "text/html"
+    ) -> str:
+        """One GET returning raw text (RSS / HTML sources).
+
+        Same timeout, retry, and block semantics as _get; only the
+        decoding differs.
+        """
+        return self._request(url, params, accept=accept).text
 
     # --- permission guards ---------------------------------------------------
 

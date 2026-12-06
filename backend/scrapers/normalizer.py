@@ -33,6 +33,17 @@ from jobs.models import (
     WorkArrangement,
 )
 
+def plain_text(html: str) -> str:
+    """Sanitized HTML/markdown description -> plain text, whitespace
+    collapsed. Shared by the scrapers that receive HTML descriptions."""
+    if not html:
+        return ""
+    from bs4 import BeautifulSoup
+
+    soup = BeautifulSoup(html, "html.parser")
+    return " ".join(soup.get_text(separator=" ").split())
+
+
 # ---------------------------------------------------------------------------
 # Titles
 # ---------------------------------------------------------------------------
@@ -154,11 +165,13 @@ _OTHER_IT_KEYWORDS = (
     "qa engineer",
     "quality assurance",
     "tester",
-    "testing",
+    "software testing",
+    "qa testing",
     "devops",
     "cloud engineer",
     "cyber",
     "security analyst",
+    "it consultant",
     "seo",
     "technical writer",
     "content writer",
@@ -179,6 +192,7 @@ _IT_SOURCE_CATEGORY_PHRASES = (
     "software architect",
     "software",
     "developer",
+    "development",
     "data analyst",
     "data scientist",
     "data engineer",
@@ -205,6 +219,49 @@ _IT_SOURCE_CATEGORY_PHRASES = (
     "it support",
     "ai engineer",
 )
+
+
+# Phrases in a listing's text that explicitly restrict the role to a
+# region outside Nepal (US-only, Europe-only, ...). Used by the
+# remote-feed scrapers (Remote OK, Working Nomads, We Work Remotely),
+# whose feeds carry no structured Nepal-eligibility field — the
+# description text is the only signal. Only explicit restrictions
+# count; a missing location is NOT a restriction (the Himalayas
+# precedent: an unrestricted listing is a worldwide one).
+_REGION_RESTRICTION_PHRASES = (
+    "authorized to work in the united states",
+    "authorised to work in the united states",
+    "must be authorized to work in the us",
+    "must be authorised to work in the us",
+    "us only",
+    "usa only",
+    "united states only",
+    "europe only",
+    "eu only",
+    "uk only",
+    "united kingdom only",
+    "canada only",
+    "australia only",
+    "germany only",
+    "latam only",
+    "latin america only",
+    "location: latam",
+    "ubicación: latam",
+    "ubicacion: latam",
+    "must be based in the united states",
+    "must be based in the us",
+    "must reside in the united states",
+    "residency in the united states",
+    "residency in germany",
+)
+
+
+def has_region_restriction(text: str) -> bool:
+    """True when the text explicitly restricts the role to a region
+    outside Nepal. Word-boundary matched, so "focus only" does not
+    trigger "us only"."""
+    lowered = (text or "").lower()
+    return any(_contains(lowered, phrase) for phrase in _REGION_RESTRICTION_PHRASES)
 
 
 def _contains(text: str, phrase: str) -> bool:
@@ -550,7 +607,8 @@ def parse_date(value) -> date | None:
             return None
     if isinstance(value, str):
         text = value.strip()
-        for fmt in ("%Y-%m-%d", "%Y/%m/%d", "%d-%m-%Y", "%d %b %Y", "%d %B %Y"):
+        for fmt in ("%Y-%m-%d", "%Y/%m/%d", "%d-%m-%Y", "%d %b %Y", "%d %B %Y",
+                    "%d %b, %Y", "%d %B, %Y"):
             try:
                 return datetime.strptime(text, fmt).date()
             except ValueError:

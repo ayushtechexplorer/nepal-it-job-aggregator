@@ -68,4 +68,13 @@ def get_scraper_class(source_name: str) -> type[BaseScraper] | None:
 
 
 # Importing the sources package registers each scraper.
-from scrapers.sources import himalayas  # noqa: E402,F401
+from scrapers.sources import (  # noqa: E402,F401
+    himalayas,
+    internsathi,
+    jobicy,
+    jobsnepal,
+    remoteok,
+    remotive,
+    weworkremotely,
+    workingnomads,
+)
