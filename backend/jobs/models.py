@@ -1,0 +1,315 @@
+"""Data models for the Nepal IT Job Finder.
+
+Field lists are fixed by the master prompt / docs/architecture.md.
+Never invent salary, deadlines, experience, or company details —
+nullable where the source does not provide them.
+"""
+
+from django.core.exceptions import ValidationError
+from django.db import models
+from django.utils import timezone
+
+
+class JobCategory(models.TextChoices):
+    WEB_DEVELOPMENT = "Web Development", "Web Development"
+    SOFTWARE_DEVELOPMENT = "Software Development", "Software Development"
+    PYTHON_AND_BACKEND = "Python and Backend", "Python and Backend"
+    AI_AND_DATA = "AI and Data", "AI and Data"
+    OTHER_IT_ROLES = "Other IT Roles", "Other IT Roles"
+
+
+class JobType(models.TextChoices):
+    FULL_TIME = "full-time", "Full-time"
+    PART_TIME = "part-time", "Part-time"
+    INTERNSHIP = "internship", "Internship"
+    CONTRACT = "contract", "Contract"
+    NOT_SPECIFIED = "not specified", "Not specified"
+
+
+class ExperienceLevel(models.TextChoices):
+    INTERNSHIP = "Internship", "Internship"
+    FRESHER = "Fresher", "Fresher"
+    ENTRY_LEVEL = "Entry-level", "Entry-level"
+    JUNIOR = "Junior", "Junior"
+    MID_LEVEL = "Mid-level", "Mid-level"
+    SENIOR = "Senior", "Senior"
+    EXPERIENCED = "Experienced", "Experienced"
+    NOT_SPECIFIED = "Not specified", "Not specified"
+
+
+class WorkArrangement(models.TextChoices):
+    ON_SITE = "On-site", "On-site"
+    HYBRID = "Hybrid", "Hybrid"
+    REMOTE = "Remote", "Remote"
+    NOT_SPECIFIED = "Not specified", "Not specified"
+
+
+class SourceType(models.TextChoices):
+    OFFICIAL_API = "official_api", "Official API"
+    RSS_FEED = "rss_feed", "RSS/Atom feed"
+    PUBLIC_PAGE = "public_page", "Public page"
+    MANUAL = "manual", "Manual entry"
+
+
+class PermissionStatus(models.TextChoices):
+    AUTHORIZED = "Authorized", "Authorized"
+    PUBLIC = "Public access permitted", "Public access permitted"
+    PERMISSION_REQUIRED = "Permission required", "Permission required"
+    PROHIBITED = "Prohibited", "Prohibited"
+    UNKNOWN = "Unknown", "Unknown"
+
+
+class ApplicationStatus(models.TextChoices):
+    INTERESTED = "Interested", "Interested"
+    SHORTLISTED = "Shortlisted", "Shortlisted"
+    APPLIED = "Applied", "Applied"
+    INTERVIEW = "Interview", "Interview"
+    REJECTED = "Rejected", "Rejected"
+    SELECTED = "Selected", "Selected"
+
+
+class ScraperLogStatus(models.TextChoices):
+    SUCCESS = "success", "Success"
+    PARTIAL = "partial", "Partial"
+    FAILED = "failed", "Failed"
+    BLOCKED = "blocked", "Blocked"
+    SKIPPED = "skipped", "Skipped"
+
+
+# Only these permission statuses may ever be enabled for collection.
+COLLECTABLE_PERMISSIONS = frozenset(
+    {PermissionStatus.AUTHORIZED, PermissionStatus.PUBLIC}
+)
+
+
+class Job(models.Model):
+    """One job listing, collected from a permitted source."""
+
+    title = models.CharField(max_length=300)
+    company_name = models.CharField(max_length=200)
+    normalized_title = models.CharField(max_length=300, blank=True, db_index=True)
+    job_category = models.CharField(
+        max_length=50,
+        choices=JobCategory.choices,
+        default=JobCategory.OTHER_IT_ROLES,
+    )
+    job_type = models.CharField(
+        max_length=20, choices=JobType.choices, default=JobType.NOT_SPECIFIED
+    )
+    experience_level = models.CharField(
+        max_length=20,
+        choices=ExperienceLevel.choices,
+        default=ExperienceLevel.NOT_SPECIFIED,
+    )
+    location = models.CharField(max_length=200, blank=True, db_index=True)
+    work_arrangement = models.CharField(
+        max_length=20,
+        choices=WorkArrangement.choices,
+        default=WorkArrangement.NOT_SPECIFIED,
+    )
+    description = models.TextField(blank=True, default="")
+    requirements = models.TextField(blank=True, default="")
+    required_skills = models.JSONField(default=list, blank=True)
+    salary_min = models.DecimalField(
+        max_digits=12, decimal_places=2, null=True, blank=True
+    )
+    salary_max = models.DecimalField(
+        max_digits=12, decimal_places=2, null=True, blank=True
+    )
+    salary_currency = models.CharField(max_length=3, blank=True, default="")
+    application_url = models.URLField(max_length=1000, null=True, blank=True)
+    original_job_url = models.URLField(
+        max_length=1000, unique=True, null=True, blank=True
+    )
+    source_name = models.CharField(max_length=100)
+    source_job_id = models.CharField(max_length=200, null=True, blank=True)
+    posted_date = models.DateField(null=True, blank=True)
+    deadline = models.DateField(null=True, blank=True)
+    collected_at = models.DateTimeField(auto_now_add=True)
+    last_seen_at = models.DateTimeField(default=timezone.now)
+    is_active = models.BooleanField(default=True, db_index=True)
+    is_expired = models.BooleanField(default=False)
+    is_verified = models.BooleanField(default=False)
+    # Cross-source duplicates: links to the same vacancy on other platforms.
+    # (Architecture §4, decided in Phase 2: a JSON list on the Job.)
+    other_source_links = models.JSONField(default=list, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-collected_at", "-id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["source_name", "source_job_id"],
+                name="unique_source_listing",
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["company_name"]),
+            models.Index(fields=["posted_date"]),
+            models.Index(fields=["deadline"]),
+            models.Index(fields=["is_active"]),
+        ]
+
+    def __str__(self):
+        return f"{self.title} — {self.company_name}"
+
+    @staticmethod
+    def basic_normalize_title(title: str) -> str:
+        """Phase 2 stopgap: strip, collapse whitespace, lowercase.
+
+        The Phase 3 normalizer takes over variant unification
+        (e.g. "Python Dev" -> "Python Developer").
+        """
+        return " ".join((title or "").split()).lower()
+
+    @property
+    def is_deadline_passed(self) -> bool:
+        """True when a confirmed deadline has passed (never for no deadline)."""
+        if self.deadline is None:
+            return False
+        return self.deadline < timezone.localdate()
+
+    def refresh_expiry_status(self) -> bool:
+        """Recompute is_expired from the deadline; save if it changed.
+
+        Returns True when the flag changed. Used by the scheduler (Phase 6).
+        """
+        new_value = self.is_deadline_passed
+        if self.is_expired != new_value:
+            self.is_expired = new_value
+            self.save(update_fields=["is_expired", "updated_at"])
+            return True
+        return False
+
+    def save(self, *args, **kwargs):
+        if not self.normalized_title:
+            self.normalized_title = self.basic_normalize_title(self.title)
+        if self.deadline is not None:
+            # A confirmed deadline that has passed means expired;
+            # extending the deadline un-expires the listing.
+            self.is_expired = self.is_deadline_passed
+        super().save(*args, **kwargs)
+
+
+class Source(models.Model):
+    """A job source and its collection permission / sync state."""
+
+    source_name = models.CharField(max_length=100, unique=True)
+    base_url = models.URLField(max_length=500)
+    source_type = models.CharField(
+        max_length=20, choices=SourceType.choices, default=SourceType.PUBLIC_PAGE
+    )
+    collection_method = models.CharField(max_length=300, blank=True, default="")
+    permission_status = models.CharField(
+        max_length=30,
+        choices=PermissionStatus.choices,
+        default=PermissionStatus.UNKNOWN,
+    )
+    is_enabled = models.BooleanField(default=False)
+    collection_interval = models.PositiveIntegerField(
+        default=60, help_text="Minutes between syncs."
+    )
+    last_checked_at = models.DateTimeField(null=True, blank=True)
+    last_successful_sync = models.DateTimeField(null=True, blank=True)
+    last_error = models.TextField(blank=True, default="")
+    total_jobs_found = models.PositiveIntegerField(default=0)
+    total_jobs_added = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["source_name"]
+
+    def __str__(self):
+        return self.source_name
+
+    def clean(self):
+        super().clean()
+        if self.is_enabled and self.permission_status not in COLLECTABLE_PERMISSIONS:
+            raise ValidationError(
+                {
+                    "is_enabled": (
+                        "This source cannot be enabled for automated collection: "
+                        f"permission status is {self.permission_status!r}. "
+                        "Only 'Authorized' and 'Public access permitted' "
+                        "sources may be enabled."
+                    )
+                }
+            )
+
+    def save(self, *args, **kwargs):
+        # Model-layer enforcement: a Prohibited (or Permission-required /
+        # Unknown) source can never be enabled — not even from the shell.
+        self.full_clean()
+        super().save(*args, **kwargs)
+
+
+class SavedJob(models.Model):
+    """A bookmarked job (single-user app, no user model in v1)."""
+
+    job = models.ForeignKey(Job, on_delete=models.CASCADE, related_name="bookmarks")
+    saved_at = models.DateTimeField(auto_now_add=True)
+    notes = models.TextField(blank=True, default="")
+
+    class Meta:
+        ordering = ["-saved_at"]
+        constraints = [
+            models.UniqueConstraint(fields=["job"], name="unique_bookmark_per_job"),
+        ]
+
+    def __str__(self):
+        return f"Saved: {self.job}"
+
+
+class Application(models.Model):
+    """Application tracker row. Kept even when the job expires."""
+
+    job = models.ForeignKey(
+        Job, on_delete=models.CASCADE, related_name="applications"
+    )
+    application_status = models.CharField(
+        max_length=20,
+        choices=ApplicationStatus.choices,
+        default=ApplicationStatus.INTERESTED,
+    )
+    applied_date = models.DateField(null=True, blank=True)
+    notes = models.TextField(blank=True, default="")
+    interview_date = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-id"]
+
+    def __str__(self):
+        return f"{self.job} — {self.application_status}"
+
+
+class ScraperLog(models.Model):
+    """One row per collection attempt, per source."""
+
+    source = models.ForeignKey(
+        Source, on_delete=models.CASCADE, related_name="scraper_logs"
+    )
+    start_time = models.DateTimeField()
+    finish_time = models.DateTimeField(null=True, blank=True)
+    status = models.CharField(
+        max_length=20,
+        choices=ScraperLogStatus.choices,
+        default=ScraperLogStatus.SKIPPED,
+    )
+    jobs_found = models.PositiveIntegerField(default=0)
+    jobs_added = models.PositiveIntegerField(default=0)
+    duplicates_found = models.PositiveIntegerField(default=0)
+    errors = models.PositiveIntegerField(default=0)
+    error_message = models.TextField(blank=True, default="")
+
+    class Meta:
+        ordering = ["-start_time"]
+
+    def __str__(self):
+        return f"{self.source} — {self.status} ({self.start_time})"
+
+    @property
+    def duration_seconds(self):
+        """Run duration in seconds, or None while the run is unfinished."""
+        if self.finish_time is None:
+            return None
+        return (self.finish_time - self.start_time).total_seconds()
