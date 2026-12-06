@@ -20,5 +20,7 @@ feedparser==6.0.14
 # Scheduler (separate local process, no Celery/Redis)
 APScheduler==3.11.3
 
-# Note: Playwright is intentionally NOT listed yet. It is added in Phase 3
-# only if an authorized source actually needs JavaScript rendering.
+# Note: Playwright is intentionally NOT listed. None of the Authorized
+# sources needs JavaScript rendering (all are API/RSS). Add it only if a
+# future authorized source actually needs it — and only after that
+# source's permission has been verified (see docs/source-inventory.md).
