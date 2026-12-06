@@ -15,6 +15,40 @@ export const api = {
   getStats: () => unwrap(client.get("/dashboard/statistics/")),
 
   listJobs: (params = {}) => unwrap(client.get("/jobs/", { params })),
+
+  /** All jobs, following pagination (page_size=100). Used by the
+      dashboard charts, which aggregate client-side from real data. */
+  fetchAllJobs: async (params = {}) => {
+    const out = [];
+    let page = 1;
+    for (;;) {
+      const data = await unwrap(
+        client.get("/jobs/", { params: { ...params, page, page_size: 100 } }),
+      );
+      out.push(...(data.results || []));
+      if (!data.next || page >= 50) break;
+      page += 1;
+    }
+    return out;
+  },
+
+  /** All scraper logs, following pagination. Small local dataset;
+      the Logs page filters client-side over the fetched rows. */
+  fetchAllLogs: async (params = {}) => {
+    const out = [];
+    let page = 1;
+    for (;;) {
+      const data = await unwrap(
+        client.get("/sources/logs/", {
+          params: { ...params, page, page_size: 100 },
+        }),
+      );
+      out.push(...(data.results || []));
+      if (!data.next || page >= 50) break;
+      page += 1;
+    }
+    return out;
+  },
   searchJobs: (q, params = {}) =>
     unwrap(client.get("/jobs/search/", { params: { q, ...params } })),
   getJob: (id) => unwrap(client.get(`/jobs/${id}/`)),

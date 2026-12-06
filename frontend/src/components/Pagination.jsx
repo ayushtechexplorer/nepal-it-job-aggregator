@@ -3,7 +3,7 @@ export default function Pagination({ count, page, pageSize, onPage }) {
   const totalPages = Math.max(1, Math.ceil(count / pageSize));
   if (totalPages <= 1) {
     return (
-      <p className="text-sm text-stone-500">
+      <p className="text-sm text-muted">
         {count} result{count === 1 ? "" : "s"}
       </p>
     );
@@ -13,22 +13,19 @@ export default function Pagination({ count, page, pageSize, onPage }) {
     if (p === 1 || p === totalPages || Math.abs(p - page) <= 1) pages.push(p);
     else if (pages[pages.length - 1] !== "…") pages.push("…");
   }
+  const btn =
+    "rounded-lg border border-line bg-surface px-3 py-1.5 text-sm text-ink-2 transition-colors hover:border-accent hover:text-accent-ink disabled:cursor-not-allowed disabled:opacity-40";
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <p className="mr-2 text-sm text-stone-500">
+      <p className="mr-2 text-sm text-muted">
         {count} results · page {page} of {totalPages}
       </p>
-      <button
-        type="button"
-        disabled={page <= 1}
-        onClick={() => onPage(page - 1)}
-        className="rounded-md border border-stone-200 bg-white px-3 py-1.5 text-sm disabled:opacity-40"
-      >
+      <button type="button" disabled={page <= 1} onClick={() => onPage(page - 1)} className={btn}>
         Previous
       </button>
       {pages.map((p, i) =>
         p === "…" ? (
-          <span key={`gap-${i}`} className="px-1 text-sm text-stone-400">
+          <span key={`gap-${i}`} className="px-1 text-sm text-muted">
             …
           </span>
         ) : (
@@ -36,22 +33,18 @@ export default function Pagination({ count, page, pageSize, onPage }) {
             key={p}
             type="button"
             onClick={() => onPage(p)}
-            className={`rounded-md border px-3 py-1.5 text-sm ${
+            aria-current={p === page ? "page" : undefined}
+            className={`rounded-lg border px-3 py-1.5 text-sm transition-colors ${
               p === page
-                ? "border-green-700 bg-green-600 text-white"
-                : "border-stone-200 bg-white text-stone-700"
+                ? "border-emerald-700 bg-emerald-600 font-medium text-white"
+                : "border-line bg-surface text-ink-2 hover:border-accent hover:text-accent-ink"
             }`}
           >
             {p}
           </button>
         ),
       )}
-      <button
-        type="button"
-        disabled={page >= totalPages}
-        onClick={() => onPage(page + 1)}
-        className="rounded-md border border-stone-200 bg-white px-3 py-1.5 text-sm disabled:opacity-40"
-      >
+      <button type="button" disabled={page >= totalPages} onClick={() => onPage(page + 1)} className={btn}>
         Next
       </button>
     </div>

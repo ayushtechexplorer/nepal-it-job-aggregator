@@ -1,90 +1,141 @@
-import { Bookmark, BookmarkCheck, Briefcase, Building2, CalendarDays, ExternalLink, MapPin } from "lucide-react";
-import { Link } from "react-router-dom";
+import {
+  Bookmark,
+  BookmarkCheck,
+  Briefcase,
+  Building2,
+  CalendarDays,
+  ExternalLink,
+  Eye,
+  MapPin,
+} from "lucide-react";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { formatDate } from "../api/client";
+import { Badge, jobBadgeTone } from "./ui";
 
-function badgeTone(text) {
-  if (!text) return "bg-stone-100 text-stone-600";
-  const t = text.toLowerCase();
-  if (t === "internship") return "bg-emerald-100 text-emerald-800";
-  if (t === "remote") return "bg-sky-100 text-sky-800";
-  if (t === "fresher" || t === "entry-level" || t === "junior")
-    return "bg-amber-100 text-amber-800";
-  if (t === "senior" || t === "experienced") return "bg-violet-100 text-violet-800";
-  return "bg-stone-100 text-stone-600";
+export function formatSalary(job) {
+  const { salary_min: min, salary_max: max, salary_currency: cur } = job;
+  if (min == null && max == null) return null;
+  const fmt = (v) => Number(v).toLocaleString(undefined, { maximumFractionDigits: 0 });
+  const c = cur ? `${cur} ` : "";
+  if (min != null && max != null) return `${c}${fmt(min)} – ${fmt(max)}`;
+  if (min != null) return `From ${c}${fmt(min)}`;
+  return `Up to ${c}${fmt(max)}`;
 }
 
-export default function JobCard({ job, saved, onToggleSave }) {
+export default function JobCard({ job, saved, onToggleSave, onQuickView }) {
+  const [popping, setPopping] = useState(false);
+  const navigate = useNavigate();
   const applyUrl = job.application_url || job.original_job_url;
+  const salary = formatSalary(job);
+
+  const handleSave = (e) => {
+    e.stopPropagation();
+    setPopping(true);
+    window.setTimeout(() => setPopping(false), 350);
+    onToggleSave && onToggleSave(job);
+  };
+
+  const handleCardClick = (e) => {
+    if (e.target.closest("button, a")) return;
+    navigate(`/jobs/${job.id}`);
+  };
+
   return (
-    <article className="rounded-lg border border-stone-200 bg-white p-5 shadow-sm">
+    <article
+      onClick={handleCardClick}
+      className="cursor-pointer rounded-xl border border-line bg-surface p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/50 hover:shadow-md"
+    >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <Link
             to={`/jobs/${job.id}`}
-            className="text-base font-semibold text-stone-900 hover:text-green-700"
+            onClick={(e) => e.stopPropagation()}
+            className="text-base font-semibold leading-snug text-ink hover:text-accent-ink"
           >
             {job.title}
           </Link>
-          <p className="mt-1 flex items-center gap-1.5 text-sm text-stone-600">
-            <Building2 className="h-4 w-4 shrink-0 text-stone-400" />
+          <p className="mt-1 flex items-center gap-1.5 text-sm text-ink-2">
+            <Building2 className="h-4 w-4 shrink-0 text-muted" />
             <span className="truncate">{job.company_name}</span>
           </p>
         </div>
         <button
           type="button"
-          onClick={() => onToggleSave && onToggleSave(job)}
+          onClick={handleSave}
           title={saved ? "Remove bookmark" : "Save this job"}
           aria-label={saved ? "Remove bookmark" : "Save this job"}
-          className="shrink-0 rounded-md border border-stone-200 p-2 text-stone-500 hover:border-green-600 hover:text-green-700"
+          aria-pressed={saved}
+          className={`shrink-0 rounded-lg border p-2 transition-colors ${
+            saved
+              ? "border-accent/50 bg-accent-soft text-accent-ink"
+              : "border-line text-muted hover:border-accent hover:text-accent-ink"
+          }`}
         >
-          {saved ? (
-            <BookmarkCheck className="h-4 w-4 text-green-700" />
-          ) : (
-            <Bookmark className="h-4 w-4" />
-          )}
+          <span className={popping ? "anim-pop block" : "block"}>
+            {saved ? (
+              <BookmarkCheck className="h-4 w-4" />
+            ) : (
+              <Bookmark className="h-4 w-4" />
+            )}
+          </span>
         </button>
       </div>
 
       <div className="mt-3 flex flex-wrap gap-1.5">
-        <span className="rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-medium text-stone-700">
-          {job.job_category || "Other IT Roles"}
-        </span>
-        <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${badgeTone(job.experience_level)}`}>
+        <Badge tone="stone">{job.job_category || "Other IT Roles"}</Badge>
+        <Badge tone={jobBadgeTone(job.experience_level)}>
           {job.experience_level || "Not specified"}
-        </span>
-        <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${badgeTone(job.work_arrangement)}`}>
+        </Badge>
+        <Badge tone={jobBadgeTone(job.work_arrangement)}>
           {job.work_arrangement || "Not specified"}
-        </span>
-        <span className="rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-medium capitalize text-stone-700">
+        </Badge>
+        <Badge tone="stone" className="capitalize">
           {job.job_type || "not specified"}
-        </span>
+        </Badge>
+        {job.job_type === "internship" && <Badge tone="emerald">Internship</Badge>}
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-stone-600">
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-2">
         <span className="flex items-center gap-1.5">
-          <MapPin className="h-4 w-4 text-stone-400" />
+          <MapPin className="h-4 w-4 text-muted" />
           {job.location || "Location not specified"}
         </span>
         <span className="flex items-center gap-1.5">
-          <CalendarDays className="h-4 w-4 text-stone-400" />
+          <CalendarDays className="h-4 w-4 text-muted" />
           Posted {formatDate(job.posted_date)}
         </span>
         {job.deadline && (
-          <span className="flex items-center gap-1.5 text-amber-700">
-            <CalendarDays className="h-4 w-4 text-amber-500" />
+          <span className="flex items-center gap-1.5 text-warning">
+            <CalendarDays className="h-4 w-4" />
             Deadline {formatDate(job.deadline)}
           </span>
         )}
+        {salary && (
+          <span className="font-medium text-ink">{salary}</span>
+        )}
       </div>
 
-      <div className="mt-4 flex items-center justify-between border-t border-stone-100 pt-3">
-        <span className="text-xs text-stone-500">
-          via {job.source_name || "unknown source"}
-        </span>
+      <div className="mt-4 flex items-center justify-between border-t border-line pt-3">
+        <span className="text-xs text-muted">via {job.source_name || "unknown source"}</span>
         <div className="flex items-center gap-2">
+          {onQuickView && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onQuickView(job);
+              }}
+              className="flex items-center gap-1 rounded-lg border border-line px-3 py-1.5 text-sm font-medium text-ink-2 transition-colors hover:border-accent hover:text-accent-ink"
+            >
+              <Eye className="h-3.5 w-3.5" />
+              Quick view
+            </button>
+          )}
           <Link
             to={`/jobs/${job.id}`}
-            className="rounded-md border border-stone-200 px-3 py-1.5 text-sm font-medium text-stone-700 hover:border-green-600 hover:text-green-700"
+            onClick={(e) => e.stopPropagation()}
+            className="rounded-lg border border-line px-3 py-1.5 text-sm font-medium text-ink-2 transition-colors hover:border-accent hover:text-accent-ink"
           >
             Details
           </Link>
@@ -93,7 +144,8 @@ export default function JobCard({ job, saved, onToggleSave }) {
               href={applyUrl}
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-1 rounded-md bg-green-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-green-700"
+              onClick={(e) => e.stopPropagation()}
+              className="flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-emerald-700"
             >
               <ExternalLink className="h-3.5 w-3.5" />
               View original
@@ -103,7 +155,7 @@ export default function JobCard({ job, saved, onToggleSave }) {
       </div>
 
       {job.is_expired && (
-        <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-red-700">
+        <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-danger">
           <Briefcase className="h-3.5 w-3.5" /> This listing has expired.
         </p>
       )}

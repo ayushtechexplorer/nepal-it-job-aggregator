@@ -1,5 +1,5 @@
-/* Render check for the built frontend, using jsdom instead of a real
-   browser (no usable Chromium is available in this VM cell).
+/* Render check for the redesigned frontend, using jsdom instead of a
+   real browser (no usable Chromium is available in this VM cell).
    jsdom does not execute <script type="module">, so this script fetches
    the built bundle and evaluates it in the jsdom window, then waits for
    React to render real API data and asserts on the visible text. */
@@ -8,15 +8,15 @@ const { JSDOM, VirtualConsole } = require("jsdom");
 const BASE = "http://127.0.0.1:4173";
 
 const ROUTES = [
-  { path: "/", expect: ["Dashboard", "Total jobs", "20", "Recently collected"] },
-  { path: "/search", expect: ["Search Jobs", "jobs found", "Frontend Developer"] },
+  { path: "/", expect: ["Dashboard", "Total jobs", "Recently collected", "Analytics", "Jobs collected over time", "Jobs by category", "Jobs by source", "Jobs by location", "Experience-level distribution"] },
+  { path: "/search", expect: ["Search Jobs", "jobs found", "Frontend Developer", "Filters"] },
   { path: "/search?q=Python", expect: ["Python", "jobs found"] },
   { path: "/search?experience_level=Senior", expect: ["jobs found"] },
-  { path: "/jobs/20", expect: ["Senior Platform Engineer", "Apply on Original Website", "Himalayas"] },
-  { path: "/saved", expect: ["Saved Jobs"] },
-  { path: "/applications", expect: ["Application Tracker"] },
-  { path: "/sources", expect: ["Source Management", "Himalayas", "Authorized", "Sync Now"] },
-  { path: "/logs", expect: ["Scraper Logs"] },
+  { path: "/jobs/20", expect: ["Senior Platform Engineer", "Apply on Original Website", "Himalayas", "About this posting", "Copy link"] },
+  { path: "/saved", expect: ["Saved Jobs", "All categories", "saved"] },
+  { path: "/applications", expect: ["Application Tracker", "Board", "List"] },
+  { path: "/sources", expect: ["Source Management", "Himalayas", "Authorized", "Sync Now", "Sync all"] },
+  { path: "/logs", expect: ["Scraper Logs", "Runs (7 days)"] },
 ];
 
 async function fetchText(url) {
