@@ -5,9 +5,6 @@
 The live site is the single file **`index.html`** — one page of vanilla
 JavaScript that talks to the Django API. Edit this file for any UI change.
 
-`src/` is the old React app, kept for reference. It is **not** loaded by the
-live page — don't edit it expecting a change on the site.
-
 ## Run it (development)
 
 ```bash
@@ -28,10 +25,6 @@ npm run dev                     # Vite dev server on http://localhost:5173
 The Vite dev server proxies `/api` to Django on :8000, so no CORS setup is
 needed in development. Open the app at http://localhost:5173.
 
-`npm run build`, `npm run preview` and `npm run verify` are scripts from
-the old React app setup (`verify` runs jsdom render + interaction checks
-on the React pages).
-
 ## Structure
 
 ```
@@ -40,7 +33,6 @@ frontend/
     package.json         # vite setup
     vite.config.js       # dev-server proxy to the Django API on :8000
     public/images/       # local photos used by the live page
-    src/                 # old React code — not used by the live page
 ```
 
 ## Design

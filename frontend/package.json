@@ -20,8 +20,7 @@
   "scripts": {
     "build": "vite build",
     "dev": "vite",
-    "preview": "vite preview",
-    "verify": "node verify-render.cjs && node verify-interactions.cjs"
+    "preview": "vite preview"
   },
   "type": "module",
   "version": "0.1.0"

@@ -2,8 +2,6 @@
 
 One website that brings all IT jobs and internships in Nepal into a single place.
 
-Showcased at **Techno Management Zest – Season 5**, Butwal Kalika Campus, by Ayush Kharel, Samrat Thapa and Dinesh Gautam.
-
 ## The problem
 
 Right now, a job seeker has to open 13 different sites one by one, every day, to find IT jobs. That's slow, and good jobs get missed.
@@ -179,11 +177,8 @@ nepal-it-job-aggregator/
 ├── frontend/
 │   ├── index.html             # the live page — edit this for any UI change
 │   ├── package.json           # vite setup
-│   ├── vite.config.js         # dev server on :5173, /api goes to :8000
-│   └── src/                   # old React code — not used by the live page
+│   └── vite.config.js         # dev server on :5173, /api goes to :8000
 ```
-
-Note: the live frontend is the single file `frontend/index.html`. The old React code in `frontend/src/` is not loaded by the site — don't edit it.
 
 ## If something goes wrong
 
@@ -228,7 +223,3 @@ Check three things: the scheduler window is still open (it is a separate process
 - Every source has its own collector file, behind the common interface in `backend/scrapers/`.
 - Respect each source's rules, delays, and rate limits. If a source blocks us, stop and record why.
 - Credit the source where its terms require it — the job details page and API answers carry the source credit.
-
-## Team
-
-Built by **Ayush Kharel**, and showcased with **Samrat Thapa** and **Dinesh Gautam** at Techno Management Zest – Season 5, Butwal Kalika Campus.
