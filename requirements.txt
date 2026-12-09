@@ -6,9 +6,6 @@
 Django==5.2.20
 djangorestframework==3.18.3
 
-# Lets the React dev server (localhost:5173) call the Django API (localhost:8000)
-django-cors-headers==4.9.0
-
 # .env file handling (secrets stay out of git)
 python-dotenv==1.2.4
 

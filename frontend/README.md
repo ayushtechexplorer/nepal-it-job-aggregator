@@ -1,37 +1,22 @@
-# frontend/ — the live page, served by Vite
+# frontend/ — the live page, served by Django
 
 ## What is live
 
 The live site is the single file **`index.html`** — one page of vanilla
-JavaScript that talks to the Django API. Edit this file for any UI change.
+JavaScript that talks to the Django API on the same port. Edit this file
+for any UI change. There is no build step and no Node.js involved.
 
-## Run it (development)
+## How it is served
 
-```bash
-# Terminal 1 — backend (from the project root)
-python -m venv .venv
-.venv\Scripts\activate          # Windows; on Linux/macOS: source .venv/bin/activate
-pip install -r requirements.txt
-cd backend
-python manage.py migrate
-python manage.py runserver      # Django API on http://127.0.0.1:8000
-
-# Terminal 2 — frontend (from the project root)
-cd frontend
-npm install
-npm run dev                     # Vite dev server on http://localhost:5173
-```
-
-The Vite dev server proxies `/api` to Django on :8000, so no CORS setup is
-needed in development. Open the app at http://localhost:5173.
+Django serves this page at `/` and its photos at `/images/...`
+(see `backend/config/urls.py`). Once the backend is running, open the app
+at http://127.0.0.1:8000. There is no separate frontend server.
 
 ## Structure
 
 ```
 frontend/
     index.html           # the live page — this is the site
-    package.json         # vite setup
-    vite.config.js       # dev-server proxy to the Django API on :8000
     public/images/       # local photos used by the live page
 ```
 

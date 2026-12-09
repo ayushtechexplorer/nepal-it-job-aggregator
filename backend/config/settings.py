@@ -27,6 +27,16 @@ ALLOWED_HOSTS = [
     if h.strip()
 ]
 
+# The backend also serves the frontend page on the same port, so the site
+# is same-origin and needs no CORS. In dev, allow the Cloudflare tunnel
+# host so the public link (run-tunnel.bat) keeps working.
+if DEBUG:
+    ALLOWED_HOSTS += [".trycloudflare.com"]
+
+# Frontend lives next to backend/; Django serves its single page and photos.
+FRONTEND_DIR = BASE_DIR.parent / "frontend"
+FRONTEND_IMAGES_DIR = FRONTEND_DIR / "public" / "images"
+
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
@@ -35,14 +45,12 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "rest_framework",
-    "corsheaders",
     "jobs",
     "api",
     "scheduler",
 ]
 
 MIDDLEWARE = [
-    "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -124,13 +132,6 @@ USE_TZ = True
 STATIC_URL = "static/"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
-
-# Local frontend only (React dev server). Never "*" in production.
-CORS_ALLOWED_ORIGINS = [
-    o.strip()
-    for o in os.environ.get("FRONTEND_ORIGIN", "http://localhost:5173").split(",")
-    if o.strip()
-]
 
 REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",

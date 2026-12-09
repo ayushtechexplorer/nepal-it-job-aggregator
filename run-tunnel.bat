@@ -6,11 +6,11 @@
 :: Closing that window kills the link - run this file again for a new one.
 cd /d D:\nepal-it-job-finder
 
-:: The site itself must be running (http://localhost:5173).
-curl -s -o nul --max-time 5 http://127.0.0.1:5173/
+:: The site itself must be running (http://localhost:8000).
+curl -s -o nul --max-time 5 http://127.0.0.1:8000/
 if errorlevel 1 (
-  echo [ERROR] The site is not running on http://localhost:5173
-  echo Run start.bat first, wait for the frontend window, then run this again.
+  echo [ERROR] The site is not running on http://localhost:8000
+  echo Run start.bat first, wait for the backend window, then run this again.
   pause
   exit /b 1
 )
@@ -20,7 +20,7 @@ taskkill /F /IM cloudflared.exe >nul 2>&1
 del /Q tunnel.log >nul 2>&1
 
 :: Start the tunnel in its own window.
-start "JobFinder Tunnel" cmd /c ""C:\Program Files (x86)\cloudflared\cloudflared.exe" tunnel --url http://127.0.0.1:5173 --no-autoupdate > D:\nepal-it-job-finder\tunnel.log 2>&1"
+start "JobFinder Tunnel" cmd /c ""C:\Program Files (x86)\cloudflared\cloudflared.exe" tunnel --url http://127.0.0.1:8000 --no-autoupdate > D:\nepal-it-job-finder\tunnel.log 2>&1"
 
 echo Waiting for the tunnel link...
 set TRIES=0

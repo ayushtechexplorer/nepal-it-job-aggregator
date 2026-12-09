@@ -21,17 +21,16 @@ Nepal IT Job Finder checks all 13 sites every hour and puts every IT job on one 
 ## Tech stack
 
 - **Backend:** Python, Django, Django REST Framework, SQLite, APScheduler
-- **Frontend:** a single `index.html` page (vanilla JavaScript), served by Vite
+- **Frontend:** vanilla JavaScript
 - **Collection:** one scraper file per source, behind a shared interface, with deduplication and expiry built in
 
 ## Run it yourself
 
-There is no public demo — it runs on your own computer. Setup takes about 10 minutes.
+There is no public demo — it runs on your own computer. Setup takes about 10 minutes. You only need Python and Git.
 
 ### What you need first
 
 - **Python 3.12 or newer** — https://www.python.org/downloads/ (tick **"Add Python to PATH"** during install). Check it worked: `python --version`
-- **Node.js 20 or newer (LTS)** — https://nodejs.org/ (the LTS download includes npm). Check it worked: `node --version` and `npm --version`
 - **Git, any recent version** — https://git-scm.com/downloads. Check it worked: `git --version`
 
 ### 1. Get the project
@@ -67,7 +66,7 @@ python -c "from django.core.management.utils import get_random_secret_key; print
 
 Copy the printed key into `DJANGO_SECRET_KEY` in `.env`. Never share `.env` or put it on GitHub — it is in `.gitignore` for a reason.
 
-The defaults in `.env.example` already work on your own computer: SQLite database, timezone `Asia/Kathmandu`, frontend at `http://localhost:5173`.
+The defaults in `.env.example` already work on your own computer: SQLite database, timezone `Asia/Kathmandu`.
 
 ### 4. Backend — create the database and an admin account
 
@@ -81,28 +80,16 @@ python manage.py createsuperuser
 
 `migrate` creates the database file (`backend/db.sqlite3`) and all its tables. `createsuperuser` asks for a username, email, and password — this is your Django admin login. The database file is yours alone; never put it on GitHub.
 
-### 5. Frontend — install its packages
-
-From the project folder, in a **second** terminal:
-
-```bat
-cd frontend
-npm install
-```
-
-This downloads what the frontend needs into `frontend/node_modules/` (ignored by Git, never committed).
-
 ### Start everything
 
-The easy way: double-click **`start.bat`** in the project folder. It opens three windows — backend, frontend, scheduler — and the app opens at http://localhost:5173. To stop everything, close the three windows (or press Ctrl+C in each).
+The easy way: double-click **`start.bat`** in the project folder. It opens two windows — backend and scheduler — and the site opens at http://127.0.0.1:8000. To stop everything, close the two windows (or press Ctrl+C in each).
 
 Or start each part by hand:
 
-- **Backend** (Django API + admin): `cd backend`, then `python manage.py runserver` → http://127.0.0.1:8000
-- **Frontend** (Vite dev server, serves the site): `cd frontend`, then `npm run dev` → http://localhost:5173
+- **Backend** (Django API + admin + serves the site): `cd backend`, then `python manage.py runserver` → http://127.0.0.1:8000
 - **Scheduler** (automatic collection): `cd backend`, then `python manage.py run_scheduler` → no web page
 
-Turn on the virtual environment (`.venv\Scripts\activate`) in the backend and scheduler terminals before the Python commands. The frontend terminal needs only Node/npm.
+Turn on the virtual environment (`.venv\Scripts\activate`) in both terminals before the Python commands.
 
 Want a link you can open on your phone or share? After `start.bat`, double-click **`run-tunnel.bat`**. It prints a public link and opens it in your browser. The link changes every time you run it, and it dies when you close the tunnel window.
 
@@ -161,11 +148,11 @@ nepal-it-job-aggregator/
 ├── README.md                  # this file
 ├── requirements.txt           # backend packages (pinned versions)
 ├── .env.example               # copy to .env and fill in
-├── start.bat                  # Windows launcher: backend + frontend + scheduler
+├── start.bat                  # Windows launcher: backend + scheduler
 ├── run-tunnel.bat             # public link for the site (Cloudflare tunnel)
 ├── backend/
 │   ├── manage.py
-│   ├── config/                # settings.py, urls.py, wsgi.py, asgi.py
+│   ├── config/                # settings.py, urls.py, views.py, wsgi.py, asgi.py
 │   ├── jobs/                  # Job, Source, SavedJob, Application, ScraperLog
 │   │                          # models + admin + tests + collect_jobs command
 │   ├── api/                   # API endpoints: jobs, sources, bookmarks,
@@ -176,8 +163,7 @@ nepal-it-job-aggregator/
 │   └── db.sqlite3             # local database — never committed
 ├── frontend/
 │   ├── index.html             # the live page — edit this for any UI change
-│   ├── package.json           # vite setup
-│   └── vite.config.js         # dev server on :5173, /api goes to :8000
+│   └── public/images/         # local photos used by the live page
 ```
 
 ## If something goes wrong
@@ -195,14 +181,11 @@ In PowerShell the command is `.\.venv\Scripts\Activate.ps1`. If PowerShell block
 **`pip install -r requirements.txt` fails.**
 Check the Python version (`python --version` — needs 3.12+). If a package fails to download, check the internet and try again. Always turn on the venv first; never install packages globally.
 
-**`npm install` fails.**
-Check Node (`node --version` — needs 20+). Delete `frontend/node_modules` and run `npm install` again only if the install is corrupted.
-
 **`python manage.py migrate` fails.**
 Make sure you are in `backend/` with the venv active, and that `.env` exists in the project folder. If the error mentions `DATABASE_URL`, check the value in `.env` — the default works as-is.
 
-**Port 8000 (or 5173) is already in use.**
-Something else is already running on that port — usually a leftover server window you forgot to close. Close it and try again. Starting Django on another port will not help, because the frontend looks for it on :8000.
+**Port 8000 is already in use.**
+Something else is already running on that port — usually a leftover server window you forgot to close. Close it and try again.
 
 **The page opens but shows no jobs / "Failed to fetch".**
 The backend is not running. Start the backend (`python manage.py runserver` in `backend/`) and reload the page.

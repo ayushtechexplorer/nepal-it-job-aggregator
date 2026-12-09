@@ -35,6 +35,9 @@ python manage.py runserver
 Admin is at http://127.0.0.1:8000/admin/ (create a superuser first with
 `python manage.py createsuperuser`).
 
+The backend also serves the frontend page: open http://127.0.0.1:8000
+once `runserver` is up.
+
 ## Collect jobs
 
 ```bat
