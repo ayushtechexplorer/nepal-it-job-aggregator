@@ -116,10 +116,15 @@ Exceptions: `BlockedError`, `InvalidJobError`, `SourceNotCollectable`,
 - **Title:** strip, collapse whitespace, keep the original in `title`,
   store the cleaned lowercased form in `normalized_title`. Titles are
   never rewritten.
-- **Category:** keyword rules over title + description, in this order — Web
-  Development, Software Development, Python and Backend, AI and Data,
-  Other IT Roles. A title containing "developer" is not automatically
-  software development; the description and requirements are checked first.
+- **Category:** keyword rules over title + description, in three
+  passes — (1) a role phrase in the title, specific categories
+  first, Software Development last, non-tech titles guarded out;
+  (2) the same role phrases restated in the first 300 characters of
+  the description; (3) a tech-stack word in the first 1500
+  characters, only for a generic tech title. A title containing
+  "developer" is not automatically software development; a title
+  that names a role is never overridden by a passing mention in the
+  description.
 - **Experience level:** rules over title + requirements text — "intern" →
   Internship, "junior" → Junior, "0–1 years"/"fresher" → Fresher, "entry
   level" → Entry-level, explicit years (≥5 → Experienced, 2–4 → Mid-level,

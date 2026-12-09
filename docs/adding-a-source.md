@@ -30,11 +30,11 @@ inventory — JobsNepal: info@jobsnepal.com, InternSathi: info@internsathi.com)
 and wait for a written yes. If it is Prohibited, stop here: the only
 supported path for that source is a human noting a listing by hand.
 
-**Next candidates already in the inventory:** Remote OK (simplest API),
-Jobicy, We Work Remotely (RSS), Remotive (max 4×/day), F3 Jobs (verify the
-`/jobs` page renders first — its individual job fields were never verified),
-Working Nomads (re-verify its undocumented endpoint live before building on
-it). See [`docs/source-inventory.md`](source-inventory.md) § "Phase 3
+**Next candidate already in the inventory:** F3 Jobs (verify the
+`/jobs` page renders first — its individual job fields were never verified
+and its job pages 404 to automated fetches, so no scraper exists yet).
+Every other collectable source in the inventory already has a scraper.
+See [`docs/source-inventory.md`](source-inventory.md) § "Phase 3
 shortlist" for the order and the caveats.
 
 ## Step 1 — Write the scraper module
@@ -165,6 +165,13 @@ source is disabled pending review. Do not retry aggressively.
 - The Source row is auto-created on the first successful `collect_jobs` run,
   but only when the scraper's `permission_status` allows collection. Or
   create it in the Django admin with the verdict from the inventory.
+- If the source is a Nepali portal, add its exact `source_name` to
+  `NEPALI_SOURCE_NAMES` in `backend/jobs/models.py` — that set is the
+  single source of truth for the frontend's "Nepali companies only"
+  toggle (exposed via `Source.is_nepali` and `GET /api/meta/`). Never
+  hardcode the list in the frontend: a hardcoded copy hid three
+  sources in Dec 2026. If it is not Nepali, nothing else needs the
+  list.
 - Set `collection_interval` in minutes per the source's stated limits
   (default 60; Remotive is 360 because its terms allow at most 4 runs a
   day). The scheduler picks the change up within 10 minutes — no restart
@@ -179,6 +186,7 @@ source is disabled pending review. Do not retry aggressively.
 - [ ] Scraper module created, registered, and imported in the registry
 - [ ] Fixture tests written and passing (no live sites in tests)
 - [ ] Dry run, fixture run, and one small live run all verified
+- [ ] Nepali portal? Added to `NEPALI_SOURCE_NAMES` in `backend/jobs/models.py`
 - [ ] Attribution shows where the source's terms require it
 - [ ] `collection_interval` set per the source's stated limits
 - [ ] Full test suite green, `manage.py check` clean

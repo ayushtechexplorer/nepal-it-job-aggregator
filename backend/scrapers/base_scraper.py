@@ -116,17 +116,34 @@ class BaseScraper:
         requirements = data.get("requirements") or ""
         text = f"{title} {description} {requirements}"
         data["normalized_title"] = normalizer.normalize_title(title)
-        data["job_category"] = normalizer.classify_category(title, description)
+        data["required_skills"] = normalizer.extract_skills(text)
+        category, confidence = normalizer.classify_with_confidence(
+            title,
+            description,
+            data["required_skills"],
+            requirements,
+        )
+        data["job_category"] = category
+        data["classification_confidence"] = confidence
         data["experience_level"] = normalizer.classify_experience(
             title, requirements, data.get("seniority")
         )
+        # Sources have no separate requirements field: scrapers copy the
+        # full description here so classification can read it. Never store
+        # that copy — the details page would show the same text twice.
+        if (data.get("requirements") or "") == (data.get("description") or ""):
+            data["requirements"] = ""
         data["job_type"] = normalizer.classify_job_type(
             data.get("employment_type"), title
         )
+        raw_location = data.get("location") or ""
         data["work_arrangement"] = normalizer.classify_work_arrangement(
-            data.get("location") or "", description
+            raw_location, description
         )
-        data["required_skills"] = normalizer.extract_skills(text)
+        # The original location text is preserved for the job details
+        # page; ``location`` holds the parent city for the filter.
+        data["original_location"] = raw_location
+        data["location"] = normalizer.normalize_location(raw_location)
         minimum, maximum, currency = normalizer.parse_salary(
             data.get("salary_min"), data.get("salary_max"),
             data.get("salary_currency"),
@@ -353,9 +370,11 @@ class BaseScraper:
             company_name=data["company_name"],
             normalized_title=data["normalized_title"],
             job_category=data["job_category"],
+            classification_confidence=data.get("classification_confidence", "low"),
             job_type=data["job_type"],
             experience_level=data["experience_level"],
             location=data.get("location") or "",
+            original_location=data.get("original_location") or "",
             work_arrangement=data["work_arrangement"],
             description=data.get("description") or "",
             requirements=data.get("requirements") or "",

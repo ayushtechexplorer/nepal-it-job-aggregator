@@ -156,22 +156,6 @@ export function CategoryPie({ jobs }) {
   );
 }
 
-export function SourceBars({ jobs }) {
-  const p = useChartPalette();
-  const data = aggregateCount(jobs, (j) => j.source_name, 8);
-  return (
-    <ChartShell height={260}>
-      <BarChart data={data} layout="vertical" margin={{ top: 4, right: 16, bottom: 0, left: 8 }}>
-        <CartesianGrid stroke={p.grid} strokeDasharray="3 3" horizontal={false} />
-        <XAxis type="number" allowDecimals={false} tick={{ fill: p.tick, fontSize: 11 }} tickLine={false} axisLine={{ stroke: p.grid }} />
-        <YAxis type="category" dataKey="name" width={110} tick={{ fill: p.tick, fontSize: 11 }} tickLine={false} axisLine={false} />
-        <Tooltip contentStyle={tooltipStyle(p)} cursor={{ fill: p.dark ? "#ffffff10" : "#00000008" }} />
-        <Bar dataKey="value" name="Jobs" fill={p.bar} radius={[0, 4, 4, 0]} maxBarSize={22} />
-      </BarChart>
-    </ChartShell>
-  );
-}
-
 export function LocationBars({ jobs }) {
   const p = useChartPalette();
   const data = aggregateCount(jobs, (j) => j.location, 8);

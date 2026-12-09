@@ -1,6 +1,6 @@
 import { Bookmark, BookmarkCheck, ExternalLink } from "lucide-react";
 import { Link } from "react-router-dom";
-import { formatDate, skillList } from "../api/client";
+import { formatDate, displayLocation, skillList } from "../api/client";
 import { formatSalary } from "./JobCard";
 import { Badge, Modal, jobBadgeTone } from "./ui";
 
@@ -16,7 +16,7 @@ export default function QuickView({ job, open, onClose, saved, onToggleSave }) {
   return (
     <Modal open={open} onClose={onClose} title={job.title} wide>
       <p className="text-sm font-medium text-ink-2">
-        {job.company_name} · {job.location || "Location not specified"}
+        {job.company_name} · {displayLocation(job.original_location || job.location) || "Location not specified"}
       </p>
       <div className="mt-3 flex flex-wrap gap-1.5">
         <Badge tone="stone">{job.job_category || "Other IT Roles"}</Badge>

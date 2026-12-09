@@ -1,57 +1,36 @@
 /** Inline filter bar: the search filters shown directly beneath the
     search input (no hidden sidebar). Shared by the Search page (where
     it controls the listing) and the Dashboard (where it feeds the
-    search navigation). Only Category, Location and Source are shown —
-    the date filters and the Job type / Experience / Arrangement
-    dropdowns were removed at the user's request (the backend still
-    supports them; URL params for them still work). */
+    search navigation). Only Category and Location are shown — the
+    Source dropdown was removed 2026-12-07 at the user's request:
+    source names and scraper logs are admin-only now (Django admin),
+    never shown in this app. The "Nepali companies only" toggle
+    stays: it filters by source internally in the pages (Search.jsx /
+    Dashboard.jsx derive the Nepali list from GET /api/sources/ and
+    GET /api/meta/) without naming any source here. The date filters
+    and the Job type / Experience / Arrangement dropdowns were removed
+    at the user's request (the backend still supports them; URL params
+    for them still work).
 
-export const NEPALI_SOURCES = ["JobsNepal", "InternSathi", "F3 Jobs"];
-
-export const CATEGORIES = [
-  "Web Development",
-  "Software Development",
-  "Python and Backend",
-  "AI and Data",
-  "Other IT Roles",
-];
-
-export const LOCATIONS = [
-  "Kathmandu",
-  "Lalitpur",
-  "Bhaktapur",
-  "Pokhara",
-  "Butwal",
-  "Biratnagar",
-  "Chitwan",
-  "Dharan",
-  "Remote",
-];
-
-const selectCls =
-  "w-full rounded-lg border border-line bg-surface px-2 py-2 text-sm text-ink outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/20";
-const labelCls = "mb-1 block text-xs font-medium text-muted";
+    NOTHING is hardcoded here: categories and locations come from
+    GET /api/meta/ (passed in as `meta`). When a category or location
+    is added, update the backend only — this file needs no change.
+    While `meta` is still loading the dropdowns show just their
+    "All …" option; the pages fetch meta on mount. */
 
 export default function FilterBar({
   filters,
   onChange,
   nepali,
   onToggleNepali,
-  sources,
+  meta,
 }) {
-  const allSources = sources || [];
-  const nepaliSources = allSources.filter((s) =>
-    NEPALI_SOURCES.includes(s.source_name),
-  );
-  const sourceOptions = nepali ? nepaliSources : allSources;
-  // If the toggle is on but the selected source is not Nepali, the
-  // dropdown shows the "All Nepali sources" placeholder instead of a
-  // stale foreign value (the page clears it when the toggle flips on).
-  const sourceValue = nepali
-    ? NEPALI_SOURCES.includes(filters.source)
-      ? filters.source
-      : ""
-    : filters.source;
+  const categories = meta?.categories || [];
+  const locations = meta?.locations || [];
+
+  const selectCls =
+    "w-full rounded-lg border border-line bg-surface px-2 py-2 text-sm text-ink outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/20";
+  const labelCls = "mb-1 block text-xs font-medium text-muted";
 
   return (
     <div className="rounded-xl border border-line bg-surface p-3 shadow-sm">
@@ -102,7 +81,7 @@ export default function FilterBar({
             aria-label="Category"
           >
             <option value="">All categories</option>
-            {CATEGORIES.map((c) => (
+            {categories.map((c) => (
               <option key={c} value={c}>
                 {c}
               </option>
@@ -119,28 +98,9 @@ export default function FilterBar({
             aria-label="Location"
           >
             <option value="">Any location</option>
-            {LOCATIONS.map((l) => (
+            {locations.map((l) => (
               <option key={l} value={l}>
                 {l}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label className="block min-w-[170px] flex-1">
-          <span className={labelCls}>Source</span>
-          <select
-            value={sourceValue}
-            onChange={(e) => onChange({ source: e.target.value })}
-            className={selectCls}
-            aria-label="Source"
-          >
-            <option value="">
-              {nepali ? "All Nepali sources" : "All sources"}
-            </option>
-            {sourceOptions.map((s) => (
-              <option key={s.id} value={s.source_name}>
-                {s.source_name}
               </option>
             ))}
           </select>

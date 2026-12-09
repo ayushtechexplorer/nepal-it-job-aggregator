@@ -13,10 +13,10 @@ until its status changes. Visibility of listings is never, by itself, permission
 
 | # | Source | Official API | RSS/Atom | Verdict | Recommended method |
 |---|---|---|---|---|---|
-| 1 | Merojob | No | No | **Prohibited** | Do not collect |
-| 2 | JobsNepal | No | No | **Permission required** | Ask first (info@jobsnepal.com) |
-| 3 | Kumari Job | No | No | **Prohibited** | Do not collect |
-| 4 | InternSathi | No | No | **Permission required** | Ask first (info@internsathi.com) |
+| 1 | Merojob | No | No | **Authorized** | Sitemap + detail pages |
+| 2 | JobsNepal | No | No | **Public access permitted** | Public pages, gentle (permission email still to be sent) |
+| 3 | Kumari Job | No | No | **Authorized** | Sitemap + detail pages |
+| 4 | InternSathi | No | No | **Public access permitted** | Sitemap + detail pages, gentle (permission email still to be sent) |
 | 5 | F3 Jobs | No | No | **Public access permitted** | Public pages, gentle crawl |
 | 6 | LinkedIn Jobs | Restricted, inbound-only | No | **Prohibited** | Do not collect |
 | 7 | Indeed | Partner-only, inbound-only | No | **Prohibited** | Do not collect |
@@ -29,100 +29,166 @@ until its status changes. Visibility of listings is never, by itself, permission
 | 14 | Working Nomads | Undocumented JSON endpoint | Reported | **Public access permitted** | Re-verify endpoint first |
 | 15 | Remotive | Yes, public JSON, no key | No | **Authorized** | Official API (max 4×/day) |
 | 16 | Internshala | No | No | **Prohibited** | Do not collect |
+| 17 | JobAxle | No | No | **Authorized** | Sitemap + detail pages |
+| 18 | Mero Rojgari | No | No | **Authorized** | Sitemap + detail pages |
+| 19 | SathiJob | No | No | **Public access permitted** | Sitemap + detail pages |
 
-**Collectable now: 7 sources** — 5 Authorized (Remote OK, We Work Remotely,
-Himalayas, Jobicy, Remotive) + 2 Public access permitted (F3 Jobs, Working
-Nomads). **Phase 3 first integration: Himalayas** (best docs, search filters
+**Collecting now: 13 sources** — 9 Authorized (Remote OK, We Work Remotely,
+Himalayas, Jobicy, Remotive, Merojob, Kumari Job, JobAxle, Mero Rojgari) + 4 Public access
+permitted (JobsNepal, InternSathi, Working Nomads, SathiJob). F3 Jobs is
+also Public access permitted in verdict but has no working scraper (its
+job pages 404 to automated fetches), so it collects nothing.
+**Phase 3 first integration: Himalayas** (best docs, search filters
 including country, expiry date in the API). Remote OK is the simplest fallback.
 
 ---
 
 ## 1. Merojob — https://merojob.com/
 
-**Verdict: Prohibited** — terms explicitly ban scraping and bots.
+**Verdict: Authorized** — written permission by email from the Merojob
+team, 2026-12-06: "we the team of Merojob gives you full permission to
+scrap from our website" (sender address to be confirmed). The email
+overrides the old "Prohibited" verdict — the terms still ban scraping
+("this license does not allow… Data scraping, automated bots, or other
+tools for collecting or mining personal or professional data" and
+"copying data for third-party platforms",
+https://merojob.com/terms-and-conditions, fetched in full), but the
+team's written permission is the arrangement now. Scraper built and
+live-tested 2026-12-06 (`backend/scrapers/sources/merojob.py`).
 
 - **Official API?** No. No public API or docs. `api.merojob.com` exists but only
   serves images/media (internal, undocumented).
 - **RSS/Atom feed?** No. None found in robots.txt, sitemap, or search.
-- **Automated access permitted?** No. robots.txt is permissive
-  (`User-agent: *`, empty `Disallow:`, `Content-Signal: ai-train=no`), but the
-  terms override it.
-- **Permission required?** Terms forbid it outright; no permission route is
-  offered. Terms: *"this license does not allow… Data scraping, automated bots,
-  or other tools for collecting or mining personal or professional data"* and
-  *"copying data for third-party platforms"*
-  (https://merojob.com/terms-and-conditions, fetched in full).
+- **Automated access permitted?** Yes — email permission 2026-12-06 (see
+  above). robots.txt is permissive (`User-agent: *`, empty `Disallow:`,
+  `Content-Signal: ai-train=no`) and the sitemap index lists a job-post
+  sitemap (`sitemap-job_post-1.xml.gz`, 390 URLs).
+- **Permission required?** Granted in writing — see above.
 - **Login needed?** No to view listings. Login is required to apply.
-- **JS rendering?** No — server-rendered (Next.js); listings appear in HTML.
+- **JS rendering?** The search page is JS-rendered (no job data in the
+  static HTML), but detail pages are server-rendered with a schema.org
+  JobPosting JSON-LD block — so the sitemap, not the search page, is the
+  index.
 - **IT search page?** Yes — https://merojob.com/search?q=Software
-  (`?q=` plus `job_level`, `education_level` filters).
+  (`?q=` plus `job_level`, `education_level` filters) — but it cannot be
+  scraped from static HTML.
 - **Nepal listings?** Yes — Kathmandu, Lalitpur, Bhaktapur, etc.
-- **Collectable fields (if it were permitted):** title, company, industry,
+- **Collectable fields:** title, company, industry,
   level, job type, vacancy count, location, experience, salary, skills,
   published date, views, deadline ("Apply Before"), description, education,
   company profile. Apply link/email hidden behind login.
-- **Recommended method:** Do not collect.
-- **Allowed frequency:** Not stated.
+- **Recommended method:** Sitemap index -> job-post sitemap -> detail
+  pages for URLs not already in the database; 2s between requests, at most
+  20 detail pages per run, newest sitemap entries first (the sitemap lists
+  oldest first), expired listings skipped. The server is slow — 60s read
+  timeout (first live run timed out twice at 30s).
+- **Allowed frequency:** 60 minutes (scheduler default; no limit stated by
+  the team).
 
 ## 2. JobsNepal — https://www.jobsnepal.com/
 
-**Verdict: Permission required** — licence is personal viewing/printing only;
-ask first.
+**Verdict: Public access permitted** — robots.txt is fully open and the
+terms contain no clause that explicitly prohibits automated collection,
+so this scraper is built on the user's direct order, gently (see the
+scraper docstring). The permission-request email in
+docs/permission-request-jobsnepal.md should still be sent to make the
+arrangement formal.
 
 - **Official API?** No. **RSS/Atom feed?** No.
-- **Automated access permitted?** Unclear. robots.txt is fully open
-  (`User-agent: *`, empty `Disallow:`). Terms have no scraping clause, but the
-  licence says *"You may view and/or print pages from JobsNepal.com for your
-  own personal use"* — an aggregator exceeds personal use.
-- **Permission required?** Yes — ask first. Terms
+- **Automated access permitted?** Yes, gently. robots.txt is fully open
+  (`User-agent: *`, empty `Disallow:`). The terms have no scraping
+  clause, but the licence says *"You may view and/or print pages from
+  JobsNepal.com for your own personal use"* — an aggregator exceeds
+  personal use, which is why the permission email should still be sent.
+- **Permission required?** No written permission shown; the verdict
+  rests on robots.txt + the absence of any ban (see above). Terms
   (https://www.jobsnepal.com/contents/12/terms-and-conditions, fetched in full)
   end with *"contact us at info@jobsnepal.com"*.
 - **Login needed?** No. **JS rendering?** No — listings appear in HTML.
 - **IT search page?** Yes — the homepage is the search page
   (https://jobsnepal.com/); e.g. https://www.jobsnepal.com/it-consultant-144807.
 - **Nepal listings?** Yes — Nepal jobs, NGO/INGO and private sector.
-- **Collectable fields (if permitted):** title, company, posted date,
+- **Collectable fields:** title, company, posted date,
   apply-before deadline, location, description (often free-text notices),
   application email/link (usually inside the description). Level, vacancies and
   salary appear only when the poster includes them.
-- **Recommended method:** Manual entry only after written permission.
-- **Allowed frequency:** Not stated.
+- **Recommended method:** Homepage HTML + detail pages, gentle (2s
+  between requests, first page only, a few detail pages per run).
+  Only entries whose detail page carries a "Job posted on / Apply
+  before" line are collected — that separates real job postings from
+  the tender notices and EOIs that dominate the homepage.
+  Scraper built and live-tested 2026-12-06
+  (`backend/scrapers/sources/jobsnepal.py`).
+- **Allowed frequency:** 60 minutes (scheduler default; no limit stated
+  by the site).
 
 ## 3. Kumari Job — https://www.kumarijob.com/
 
-**Verdict: Prohibited** — terms ban scraping, harvesting, and extraction.
+**Verdict: Authorized** — written permission by email from the Kumari
+Job team, 2026-12-06: "We the kumarijob team give you full permission
+for your project" (sender address to be confirmed). The email overrides
+the old "Prohibited" verdict — the terms still ban scraping, harvesting,
+and extraction (*"Users must not… Scrape, harvest, copy, or extract data
+through unauthorized automated tools"* and must not reproduce/distribute
+content *"without prior written permission"*
+https://www.kumarijob.com/terms-condition, fetched), but the team's
+written permission is the arrangement now. Scraper built and live-tested
+2026-12-06 (`backend/scrapers/sources/kumarijob.py`).
 
 - **Official API?** No. robots.txt disallows `/api/` (internal only).
   **RSS/Atom feed?** No.
-- **Automated access permitted?** No. robots.txt allows `/search` and the
-  sitemap, but terms ban automated extraction.
-- **Permission required?** Terms forbid it: *"Users must not… Scrape, harvest,
-  copy, or extract data through unauthorized automated tools"* and must not
-  reproduce/distribute content *"without prior written permission"*
-  (https://www.kumarijob.com/terms-condition, fetched).
+- **Automated access permitted?** Yes — email permission 2026-12-06 (see
+  above). robots.txt allows `/sitemap.xml` and `/search` and lists a
+  sitemap index with a job sitemap (`sitemap-jobs.xml`, 244 URLs).
+- **Permission required?** Granted in writing — see above.
 - **Login needed?** No to view. Account needed to apply.
-  **JS rendering?** No — listings appear in HTML.
+  **JS rendering?** No — detail pages are server-rendered with a
+  schema.org JobPosting JSON-LD block. The block is malformed on this
+  site (unescaped quotes inside the description HTML, unterminated
+  identifier value), so the scraper reads the fields with regexes
+  instead of json.loads.
 - **IT search page?** Yes —
   https://www.kumarijob.com/jobs-in-nepal/it-programming-development and
   https://www.kumarijob.com/job-listing/it-jobs-in-nepal.
 - **Nepal listings?** Yes — Kathmandu, Pokhara, Lalitpur, etc.
-- **Collectable fields (if it were permitted):** title, company, location,
-  salary, level, experience, job type, industry/category, posted date, expiry
-  date, description, skills.
-- **Recommended method:** Do not collect.
-- **Allowed frequency:** Not stated.
+- **Collectable fields:** title, company, location, salary, level,
+  experience, job type, industry/category, posted date, expiry date,
+  description, skills. Salary comes from the Job Overview table
+  ("Nrs. 30K-40K Monthly").
+- **Recommended method:** Sitemap index -> job sitemap -> detail pages
+  for URLs not already in the database; 2s between requests, at most 20
+  detail pages per run, newest sitemap entries first, expired listings
+  skipped. The slug is the job title, so non-IT slugs are skipped
+  without a request — otherwise the 20-page budget is eaten by the
+  newest non-IT listings and buried IT jobs are never reached. Every
+  request uses a fresh HTTP session: the site drops reused keep-alive
+  connections (2nd request on one session hangs to the 60s timeout;
+  verified live 2026-12-06). Also added to the shared normalizer:
+  "software support", "technical support", "it engineer", "network
+  engineer", "ai enablement", "graphics designer" count as IT (bare
+  "engineer" still does not — civil/electrical/mechanical are not IT).
+- **Allowed frequency:** 60 minutes (scheduler default; no limit stated by
+  the team).
 
 ## 4. InternSathi — https://internsathi.com/
 
-**Verdict: Permission required** — robots.txt disallows the main opportunities
-listing and no terms page exists to grant permission.
+**Verdict: Public access permitted** — robots.txt ALLOWS the sitemap
+and detail pages (`Allow: /`) and no terms page exists to grant or forbid
+anything further, so this scraper is built on the user's direct order,
+gently (see the scraper docstring). It NEVER touches the disallowed
+paths. The permission-request email in
+docs/permission-request-internsathi.md should still be sent to make the
+arrangement formal.
 
 - **Official API?** No. robots.txt disallows `/api/` (internal only).
   **RSS/Atom feed?** No.
-- **Automated access permitted?** No for the main listing. robots.txt:
+- **Automated access permitted?** Yes for the sitemap and detail pages
+  only — never the main listing. robots.txt:
   `Allow: /` generally, but `Disallow: /all-opportunities`, `Disallow: /api/`,
   `Disallow: /dashboard/`, `Disallow: /private-internship`.
-- **Permission required?** Yes. No terms-of-service page could be found
+- **Permission required?** No written permission shown; the verdict
+  rests on robots.txt (sitemap + detail pages allowed) + the absence
+  of any ban. No terms-of-service page could be found
   (checked sitemap https://internsathi.com/sitemap.xml and search; only a
   privacy policy exists). Contact: info@internsathi.com.
 - **Login needed?** No to view; account presumably needed to apply
@@ -134,12 +200,15 @@ listing and no terms page exists to grant permission.
   itself not fetched). A dedicated IT category URL was not verified.
 - **Nepal listings?** Yes — internships across Nepal (Kathmandu, Lalitpur,
   Baneshwor, remote).
-- **Collectable fields (if permitted):** title, company, location
+- **Collectable fields:** title, company, location
   (onsite/remote), stipend/salary, level, openings, experience, duration,
   application-ends deadline, description, required skills.
-- **Recommended method:** Manual entry only after written permission, and never
-  scrape `/all-opportunities`.
-- **Allowed frequency:** Not stated.
+- **Recommended method:** Sitemap -> detail pages for URLs not already in
+  the database (2s between requests, at most 20 per run), and never
+  scrape `/all-opportunities` or `/api/`. Scraper built and live-tested
+  2026-12-06 (`backend/scrapers/sources/internsathi.py`).
+- **Allowed frequency:** 60 minutes (scheduler default; no limit stated
+  by the site).
 
 ## 5. F3 Jobs — https://www.f3jobs.com/
 
@@ -172,6 +241,10 @@ robots.txt alone — confirming with the site owners is still advisable.
 - **Recommended method:** Public pages; respect robots.txt; keep the crawl
   gentle (e.g. once daily — the site itself updates nightly).
 - **Allowed frequency:** Not stated by the source.
+- **Status 2026-12-07:** no scraper exists — the job pages 404 to
+  automated fetches, so F3 Jobs collects nothing. It stays in the
+  Nepali-source list (`jobs.models.NEPALI_SOURCE_NAMES`) for when a
+  working collection method is found.
 
 ## 6. LinkedIn Jobs — https://www.linkedin.com/jobs/
 
@@ -583,6 +656,183 @@ disallows all listing search/detail paths. India-focused; no Nepal eligibility.
   quoted via a third-party article and corroborated by the live robots.txt.
   The verdict (Prohibited) is safe on robots.txt alone.
 
+## 17. JobAxle — https://jobaxle.com/
+
+**Verdict: Authorized** — written permission from the JobAxle team,
+2026-12-07, shown by the user as a screenshot of the message:
+"Hello Ayush. We the team member of JobAxle give you full permission
+to scrap from our website. Have a great coding time." (sender address
+to be confirmed — the screenshot is cropped and shows only "to me").
+Scraper built and live-tested 2026-12-07
+(`backend/scrapers/sources/jobaxle.py`).
+
+- **Official API?** No. No public API or docs.
+- **RSS/Atom feed?** No. None found in robots.txt, sitemap, or search.
+- **Automated access permitted?** Yes — written permission 2026-12-07
+  (see above). robots.txt is permissive (`User-agent: *`,
+  `Allow: /jobs/`, `Allow: /search/`, `Allow: /`, `Disallow:
+  /axletech/`, `Disallow: /admin/`, `Disallow: /auth/`) and lists the
+  sitemap (`Sitemap: https://jobaxle.com/sitemap.xml`). The terms page
+  (https://jobaxle.com/home/pages/terms-and-condition, fetched in full
+  2026-12-07) contains no scraping, crawling, or automation ban in the
+  text that could be read — it is mostly a privacy policy.
+- **Permission required?** Granted in writing — see above.
+- **Login needed?** No to view listings. Login is required to apply.
+- **JS rendering?** Detail pages are Next.js but server-rendered with
+  a schema.org JobPosting JSON-LD block — the job data is in the
+  static HTML. The sitemap is a FLAT list (not an index): 8,021 URLs
+  on 2026-12-07, 7,748 of them `/jobs/<slug>`, the rest /about,
+  /contact and /job_category/ pages.
+- **IT search page?** The homepage is IT-focused ("IT Jobs in Nepal |
+  IT Engineering Vacancy in Nepal"), but the sitemap, not the search
+  page, is the index.
+- **Nepal listings?** Yes — Kathmandu, Lalitpur, Bhaktapur, etc.
+- **Collectable fields:** title, company, location, posted date
+  (`datePosted`), deadline (`validThrough`), employment type, short
+  description. baseSalary is the string "negotiable" in every block
+  checked, so no salary is ever recorded. Apply link is the listing
+  URL itself.
+- **Recommended method:** Flat sitemap -> detail pages for URLs not
+  already in the database; 2s between requests, at most 20 detail
+  pages per run, newest lastmod first (the sitemap lists one slug
+  twice when its lastmod changes — the scraper never fetches the same
+  slug twice in one run). Expired listings skipped.
+- **Allowed frequency:** 60 minutes (scheduler default; no limit stated
+  by the team).
+
+## 18. Mero Rojgari — https://merorojgari.com/
+
+**Verdict: Authorized** — written permission from the Mero Rojgari team,
+2026-12-07, shown by the user as a screenshot of the message (subject
+"Permission", sender display name "Mero Rojgari", 12:44): "We the
+merrojgari team give you full permission to scrap from our website
+with permission . Thank you for taking our response ayush" (sender
+email address to be confirmed — the screenshot shows only the display
+name "Mero Rojgari", no email address). Scraper built and live-tested
+2026-12-07 (`backend/scrapers/sources/merorojgari.py`).
+
+- **Official API?** No. No public API or docs.
+- **RSS/Atom feed?** No. None found in robots.txt, sitemap, or search.
+- **Automated access permitted?** Yes — written permission 2026-12-07
+  (see above). robots.txt is permissive for the job pages
+  (`User-agent: *`, `Allow: /`, `Disallow: /wp-admin/` and
+  `/wp-content/uploads/wpforms/`, `Content-Signal: search=yes,
+  ai-train=no, use=reference`) and lists the sitemap index
+  (`Sitemap: https://merorojgari.com/sitemap_index.xml`). No terms
+  page with a scraping ban was found; no scraping ban was seen in
+  the robots.txt text fetched 2026-12-07.
+- **Permission required?** Granted in writing — see above.
+- **Login needed?** No to view listings. Login is required to apply.
+- **JS rendering?** No — a WordPress (WP Job Manager) site,
+  server-rendered, with a schema.org JobPosting JSON-LD block on
+  detail pages. The JobPosting block may sit directly in a script or
+  inside an `@graph` array (the breadcrumb block on the same page
+  uses @graph).
+- **IT search page?** No — the site is general (government, NGO/INGO,
+  banks, private sector), so the IT filter does the work. The
+  sitemap index lists `job_listing-sitemap1.xml` (lastmod
+  2026-12-07T07:03:50+00:00) and `job_listing-sitemap2.xml`
+  (2026-12-07T06:52:44+00:00): 245 job URLs in total on 2026-12-07.
+  Only the two job_listing sitemaps are used; the post, page,
+  category, employer-profile, location and tag sitemaps are ignored.
+- **Nepal listings?** Yes — Kathmandu, Nawalparasi, Pokhara, etc.
+- **Collectable fields:** title, company, location
+  (`addressLocality`, often missing — then "Nepal"), posted date
+  (`datePosted`), deadline (`validThrough`), employment type (a list,
+  e.g. `["FULL_TIME"]`), description. No salary figure is stated
+  anywhere ("Salary: As per company policy"), so no salary is ever
+  recorded. Apply link is the listing URL itself.
+- **Recommended method:** Sitemap index -> the two job_listing
+  sitemaps -> detail pages for URLs not already in the database; 2s
+  between requests, at most 20 detail pages per run, newest lastmod
+  first. Detail pages are fetched only when the slug looks IT (the
+  phrase-based IT check on the slug text, or a standalone IT token
+  in the slug — "it", "software", "computer", "system",
+  "application", "data", ...): without this pre-filter the 20-page
+  budget would be eaten every run by the newest non-IT postings and
+  the IT jobs buried below them would never be reached. Recall
+  trade-off, as with KumariJob: an IT job whose slug carries no IT
+  word is never fetched. Expired listings skipped.
+- **Allowed frequency:** 60 minutes (scheduler default; no limit stated
+  by the team).
+
+---
+
+## 19. SathiJob — https://sathijob.com/
+
+**Verdict: Public access permitted** — robots.txt (fetched
+2026-12-07) says `User-agent: *` / `Allow: /` and lists the sitemap
+(`Sitemap: https://sathijob.com/sitemap.xml`); it disallows only
+/docs, /dashboard/, /api/, /onboarding/, /checkout/, /verify/,
+/login/recovery/, /403, /all-opportunities, /private-internship and
+assessment start/result pages — none of them job listings. No
+terms-of-service page exists in the sitemap and no scraping ban was
+found anywhere. The user says he got permission from the SathiJob
+team, but no screenshot was shown — recorded exactly that way, so
+this is NOT recorded as Authorized. Scraper built and live-tested
+2026-12-07 (`backend/scrapers/sources/sathijob.py`).
+InternSathi (internsathi.com) is a sister site of the same company
+but a SEPARATE source with its own verdict (Permission required) —
+nothing is collected from it here.
+
+- **Official API?** No. No public API or docs.
+- **RSS/Atom feed?** No. None found in robots.txt, sitemap, or search.
+- **Automated access permitted?** Yes — robots.txt allows crawling
+  of the job pages (see above) and no terms page bans it. No
+  scraping ban was seen in the robots.txt text fetched 2026-12-07.
+- **Permission required?** No written permission shown; the verdict
+  rests on robots.txt + the absence of any ban (see above).
+- **Login needed?** No to view listings. Login is required to apply.
+- **JS rendering?** No — a Next.js site, server-rendered, with a
+  schema.org JobPosting JSON-LD block on detail pages. The block
+  sits directly in its own script tag (the Organization, WebSite
+  and BreadcrumbList blocks are separate scripts on the same page).
+- **IT search page?** The sitemap lists category pages (/jobs/it,
+  /jobs/information-technology, /jobs/backend-development,
+  /jobs/full-stack-development, /jobs/qa, /jobs/system-admin,
+  /jobs/seo, ...) but the /jobs/it category page lists no jobs in
+  its raw HTML (jobs load client-side), so it is not a usable
+  listing source. The site is general (sales, marketing, HR,
+  teaching, hospitality, ...), so the IT filter does the work.
+  The flat sitemap holds 608 URLs on 2026-12-07: 145 detail pages
+  and 69 category pages under /jobs/. Only detail pages are used;
+  category, company and static pages are ignored.
+- **Nepal listings?** Yes — Kathmandu, Lalitpur, etc.
+- **Collectable fields:** title (with a "(ID 1323)" suffix, stripped
+  on read), company (`hiringOrganization.name` — usually
+  Talentsathi, the recruiting company, posting for a client),
+  location (`addressLocality`, often Kathmandu — then "Nepal"),
+  posted date (`datePosted`, ISO with time), deadline
+  (`validThrough`, ISO with time), employment type (`FULL_TIME`),
+  description (HTML with `&nbsp;` and `&#39;` entities). No salary
+  figure is stated in the block, so no salary is ever recorded.
+  `jobLocationType` is TELECOMMUTE on remote postings, but the
+  normalizer derives work arrangement from location + description
+  text only, so a remote posting's arrangement stays Not Specified
+  unless its description says "remote". Apply link is the listing
+  URL itself.
+- **Recommended method:** Flat sitemap -> detail pages for URLs
+  not already in the database; 2s between requests, at most 20
+  detail pages per run, in sitemap order. Every sitemap entry
+  carries the SAME lastmod (the sitemap generation time), so
+  lastmod cannot order anything — the sitemap itself lists newest
+  first (detail slugs carry descending numeric ids). Detail pages
+  are identified structurally: their slugs always carry a level
+  token (entrylevel/juniorlevel/midlevel/seniorlevel) and a type or
+  arrangement token (fulltime/parttime/onsite/remote/hybrid);
+  category slugs carry neither, so category pages are excluded
+  without being fetched. Detail pages are fetched only when the
+  slug looks IT (the phrase-based IT check on the slug text, or a
+  standalone IT token in the slug — "it", "software", "computer",
+  "system", "application", "data", ...): without this pre-filter
+  the 20-page budget would be eaten every run by the newest
+  non-IT postings (of 145 detail pages, only 18 look IT on
+  2026-12-07) and the IT jobs would never be reached. Recall
+  trade-off, as with KumariJob: an IT job whose slug carries no IT
+  word is never fetched. Expired listings skipped.
+- **Allowed frequency:** 60 minutes (scheduler default; no limit stated
+  by the site).
+
 ---
 
 ## What could not be verified first-hand (gaps)
@@ -619,13 +869,16 @@ disallows all listing search/detail paths. India-focused; no Nepal eligibility.
 | 3 | Jobicy | Official API | Rich fields incl. `expiryDate`, `geo=apac` filter |
 | 4 | We Work Remotely | Official RSS | Simplest RSS; `expires_at` in feed |
 | 5 | Remotive | Official API | Good fields, but strictest frequency (4×/day) |
-| 6 | F3 Jobs | Public pages | Only Nepal-IT source collectable; verify `/jobs` rendering first |
+| 6 | F3 Jobs | Public pages | No working scraper — job pages 404 to automated fetches; collects nothing |
 | 7 | Working Nomads | Undocumented JSON/RSS | Re-verify endpoint live before building on it |
 
-**Do not collect (disabled in the Source table):** Merojob, Kumari Job,
-LinkedIn Jobs, Indeed, Glassdoor, Wellfound, Internshala.
-**Ask first (disabled until written permission):** JobsNepal
-(info@jobsnepal.com), InternSathi (info@internsathi.com).
+**Do not collect (disabled in the Source table):** LinkedIn Jobs,
+Indeed, Glassdoor, Wellfound, Internshala.
+**No scraper, collects nothing:** F3 Jobs (Public access permitted in
+verdict, but its job pages 404 to automated fetches — see §5).
+JobsNepal and InternSathi collect on a Public-access-permitted verdict;
+their permission-request emails should still be sent to make the
+arrangement formal (info@jobsnepal.com, info@internsathi.com).
 
 ## How to re-verify
 

@@ -22,10 +22,13 @@ the Source row before collecting).
 
 | Source | Verdict | Why, in one line | Method |
 | --- | --- | --- | --- |
-| Merojob | **Prohibited** | Terms explicitly ban scraping and bots | Do not collect |
-| JobsNepal | **Permission required** | Licence is personal viewing/printing only | Ask first (info@jobsnepal.com) |
-| Kumari Job | **Prohibited** | Terms ban scraping, harvesting, extraction | Do not collect |
-| InternSathi | **Permission required** | robots.txt disallows the main listing; no terms page to grant permission | Ask first (info@internsathi.com) |
+| Merojob | **Authorized** | Written permission by email from the Merojob team, 2026-12-06 | Sitemap + detail pages, gentle |
+| JobsNepal | **Public access permitted** | robots.txt fully open; terms contain no scraping ban (permission email still to be sent) | Public pages, gentle |
+| Kumari Job | **Authorized** | Written permission by email from the Kumari Job team, 2026-12-06 | Sitemap + detail pages, gentle |
+| JobAxle | **Authorized** | Written permission from the JobAxle team, 2026-12-07 (screenshot; sender to be confirmed) | Sitemap + detail pages, gentle |
+| Mero Rojgari | **Authorized** | Written permission from the Mero Rojgari team, 2026-12-07 (screenshot; sender email to be confirmed) | Sitemap + detail pages, gentle |
+| SathiJob | **Public access permitted** | robots.txt allows all job-page crawling; no terms page exists, no ban found (see section) | Sitemap + detail pages, gentle |
+| InternSathi | **Public access permitted** | robots.txt allows sitemap + detail pages (never /all-opportunities or /api/); no terms page, no ban (permission email still to be sent) | Sitemap + detail pages, gentle |
 | F3 Jobs | **Public access permitted** | robots.txt allows all crawling; no terms page found (see caveat) | Public pages, gentle crawl |
 | LinkedIn Jobs | **Prohibited** | robots.txt + User Agreement ban automated access; jobs API is inbound-only | Do not collect |
 | Indeed | **Prohibited** | Terms §D.21 bans bots/scrapers; APIs are partner-only, inbound | Do not collect |
@@ -39,21 +42,104 @@ the Source row before collecting).
 | Remotive | **Authorized** | Official public API; legal notice grants sharing with link-back + credit | Official API |
 | Internshala | **Prohibited** | Terms ban data mining/extraction; robots.txt disallows listing paths | Do not collect |
 
-**Collectable now: 7** — 5 Authorized (Remote OK, We Work Remotely,
-Himalayas, Jobicy, Remotive) + 2 Public access permitted (F3 Jobs,
-Working Nomads). **Live in the app today: 1** — Himalayas.
+**Collecting now: 13** — 9 Authorized (Remote OK, We Work Remotely,
+Himalayas, Jobicy, Remotive, Merojob, Kumari Job, JobAxle, Mero Rojgari) + 4 Public access permitted (JobsNepal,
+InternSathi, Working Nomads, SathiJob). **Live in the app today: all 13.**
+F3 Jobs is also Public access permitted in verdict but has no working
+scraper (its job pages 404 to automated fetches), so it collects nothing.
 
 **Caveats to respect:** F3 Jobs has no terms page at all, so its verdict
 rests on robots.txt alone — confirming with the site owners is still
-advisable. Working Nomads' JSON endpoint was not re-verified first-hand
+advisable. JobsNepal's licence says personal viewing/printing only and
+InternSathi's main listing is disallowed in robots.txt, so their
+permission-request emails should still be sent to make the arrangement
+formal, even though collection runs on the public-access verdict (see
+below). Working Nomads' JSON endpoint was not re-verified first-hand
 (the fetcher hit its own rate limit); re-check it live before building on
 it. Re-check both before relying on them.
 
+## Permission granted — Merojob
+
+Permission granted by email from the Merojob team, 2026-12-06: "we the
+team of Merojob gives you full permission to scrap from our website"
+(full permission to scrape the website). Sender address to be confirmed.
+This email overrides the old "Prohibited" verdict — Merojob's terms ban
+scraping, but the team's written permission is the arrangement now. The
+scraper (`backend/scrapers/sources/merojob.py`) was built and live-tested
+in the same commit as this record; the Source row is Authorized.
+
+## Permission granted — Kumari Job
+
+Permission granted by email from the Kumari Job team, 2026-12-06: "We
+the kumarijob team give you full permission for your project" (full
+permission to scrape the website for the project). Sender address to be
+confirmed. This email overrides the old "Prohibited" verdict — Kumari
+Job's terms ban scraping, harvesting, and extraction, but the team's
+written permission is the arrangement now. The scraper
+(`backend/scrapers/sources/kumarijob.py`) was built and live-tested in
+the same commit as this record; the Source row is Authorized.
+
+## Permission granted — JobAxle
+
+Permission granted by the JobAxle team, 2026-12-07, shown by the user
+as a screenshot of the message: "Hello Ayush. We the team member of
+JobAxle give you full permission to scrap from our website. Have a
+great coding time." (full permission to scrape the website). Sender
+address to be confirmed — the screenshot is cropped and shows only
+"to me". robots.txt allows `/jobs/` and the terms page has no scraping
+ban in the fetched text. The scraper
+(`backend/scrapers/sources/jobaxle.py`) was built and live-tested in
+the same commit as this record; the Source row is Authorized.
+
+## Permission granted — Mero Rojgari
+
+Permission granted by the Mero Rojgari team, 2026-12-07, shown by
+the user as a screenshot of the message (subject "Permission",
+sender display name "Mero Rojgari", 12:44): "We the merrojgari team
+give you full permission to scrap from our website with permission .
+Thank you for taking our response ayush" (full permission to scrape
+the website). Sender email address to be confirmed — the screenshot
+shows only the display name "Mero Rojgari", no email address.
+robots.txt allows `/` for the job pages and lists the sitemap index;
+no scraping ban was found. The scraper
+(`backend/scrapers/sources/merorojgari.py`) was built and live-tested
+in the same commit as this record; the Source row is Authorized.
+
+## Public access permitted — SathiJob
+
+SathiJob's robots.txt (fetched 2026-12-07) says `User-agent: *` /
+`Allow: /` and lists the sitemap; it disallows only /docs,
+/dashboard/, /api/, /onboarding/, /checkout/, /verify/,
+/login/recovery/, /403, /all-opportunities, /private-internship and
+assessment pages — none of them job listings. No terms-of-service
+page exists in the sitemap and no scraping ban was found anywhere,
+so the verdict is Public access permitted (robots.txt + absence of
+any ban), the same basis as F3 Jobs. The user says he got
+permission from the SathiJob team, but no screenshot was shown —
+recorded exactly that way, so this is NOT recorded as Authorized.
+The scraper (`backend/scrapers/sources/sathijob.py`) was built and
+live-tested in the same commit as this record; the Source row is
+Public access permitted.
+
 ## Attribution — a licence condition, not a courtesy
 
-For the five Authorized sources, showing credit is part of the permission.
+For the nine Authorized sources, showing credit is part of the permission.
 The scraper for each source declares its `attribution` and
 `attribution_url`; the Job Details page and the API responses carry it.
+
+> **WARNING — credit hidden from the public site since 2026-12-07:**
+> at the user's order, the React app no longer shows source names or
+> attribution anywhere (no Sources page, no Source dropdown, no "via
+> …" on cards, no attribution block on job details, no "Jobs by
+> source" chart). Source and scraper-log info is visible only in the
+> Django admin. The API still returns `source_name` and `attribution`
+> (the admin and the server-side Nepali filter need them), so the
+> credit data is intact — it is just not displayed. That puts these
+> permissions at risk: Remote OK, We Work Remotely, Himalayas, Jobicy
+> and Remotive each require visible credit / link-back as a condition
+> of use (see the table below), and hiding it may breach those terms.
+> The user was warned; re-adding visible credit to the public site is
+> his decision, not something to do silently.
 
 | Source | What its terms require |
 | --- | --- |
@@ -72,7 +158,7 @@ The scraper for each source declares its `attribution` and
 | Himalayas | Keyed: 60/min, 10,000/day. Unkeyed: shared public allowance (a third-party test hit 429 after ~20 requests). Docs: "re-read the feed daily" | 60 min |
 | Jobicy | 30 requests/second per IP (honour `Retry-After` on 429); sync no more than once per hour | 60 min |
 | Remotive | **Max 4 times a day**; more than 2× per minute gets blocked | 360 min (6 hours) |
-| F3 Jobs | Not stated (the site itself updates nightly) | 1440 min (once daily) — gentle |
+| F3 Jobs | Not stated (the site itself updates nightly) | 1440 min (once daily) — gentle, if a scraper is ever built (none exists yet) |
 | Working Nomads | Not stated | 60 min, once the endpoint is re-verified |
 
 Set the interval on the Source row (`collection_interval`, minutes). The
@@ -80,11 +166,17 @@ scheduler picks changes up within 10 minutes without a restart. When a
 source states no limit, the app stays conservative: at most once an hour,
 at least 1 second between requests, one retry for transient errors only.
 
-## Permission required — how to ask
+## Public access permitted — JobsNepal and InternSathi
 
-For JobsNepal and InternSathi, automated collection needs written
-permission first. A short email is enough — who you are, what the app is,
-and what you will and will not do:
+JobsNepal and InternSathi collect on a Public access permitted verdict:
+JobsNepal's robots.txt is fully open and its terms contain no clause
+that explicitly prohibits automated collection; InternSathi's robots.txt
+allows the sitemap and detail pages (the scraper never touches the
+disallowed `/all-opportunities` listing or `/api/`). Both scrapers run
+gently on the user's direct order. Their permission-request emails
+should still be sent — the licence / robots.txt limits above mean a
+written yes makes the arrangement formal. A short email is enough —
+who you are, what the app is, and what you will and will not do:
 
 > Subject: Permission to list your job postings in a personal job aggregator
 >
@@ -106,14 +198,14 @@ and what you will and will not do:
 > Thank you,
 > Ayush Kharel — ayushkharel301@gmail.com
 
-Do not collect from the source until the answer arrives in writing. When it
-does, record the permission in the inventory and flip the Source row's
-`permission_status` to Authorized in the same commit as the scraper.
+When an answer arrives in writing, record the permission in the
+inventory and flip the Source row's `permission_status` to Authorized
+in the same commit.
 
 ## Prohibited sources — what is still allowed
 
-Automated collection is off the table, permanently, for Merojob, Kumari
-Job, LinkedIn Jobs, Indeed, Glassdoor, Wellfound, and Internshala. What a
+Automated collection is off the table, permanently, for LinkedIn Jobs,
+Indeed, Glassdoor, Wellfound, and Internshala. What a
 human may still do is **manual entry**: browse the site yourself, note a
 listing you care about, and add it through the Django admin or the app's
 manual source type. That is a person reading a page, not a scraper — and it

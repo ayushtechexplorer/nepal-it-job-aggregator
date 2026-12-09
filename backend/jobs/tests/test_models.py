@@ -36,7 +36,7 @@ def make_job(**kwargs):
     defaults = {
         "title": "Python Developer Intern",
         "company_name": "Example Tech",
-        "job_category": "Python and Backend",
+        "job_category": "Software Development",
         "job_type": "internship",
         "experience_level": "Internship",
         "location": "Kathmandu",

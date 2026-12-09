@@ -90,7 +90,7 @@ class ParseJobTests(TestCase):
         scraper = HimalayasScraper(_source())
         data = scraper.normalize_job(scraper.parse_job(_fixture_jobs()[0]))
         self.assertEqual(data["normalized_title"], "python / django developer")
-        self.assertEqual(data["job_category"], "Python and Backend")
+        self.assertEqual(data["job_category"], "Web Development")
         self.assertEqual(data["experience_level"], "Mid-level")
         self.assertEqual(data["job_type"], "full-time")
         self.assertEqual(data["work_arrangement"], "Remote")

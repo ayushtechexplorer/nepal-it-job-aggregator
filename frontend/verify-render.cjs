@@ -8,16 +8,18 @@ const { JSDOM, VirtualConsole } = require("jsdom");
 const BASE = "http://127.0.0.1:4173";
 
 const ROUTES = [
-  { path: "/", expect: ["Dashboard", "Total jobs", "Recently collected", "Analytics", "Jobs collected over time", "Jobs by category", "Jobs by source", "Jobs by location", "Experience-level distribution", "Nepali companies only"] },
-  { path: "/search", expect: ["Search Jobs", "jobs found", "Nepali companies only", "Graphic Designer", "Digital Marketing Intern"] },
-  { path: "/search?nepali=0", expect: ["Search Jobs", "jobs found", "Frontend Developer"] },
-  { path: "/search?q=Python&nepali=0", expect: ["Python", "jobs found"] },
+  { path: "/", expect: ["Dashboard", "Total jobs", "Recently collected", "Analytics", "Jobs collected over time", "Jobs by category", "Jobs by location", "Experience-level distribution", "Nepali companies only"], forbidSelector: ['input[aria-label="Search jobs"]', 'input[aria-label="Global search"]'] },
+  { path: "/search", expect: ["Job Listings", "jobs found", "Nepali companies only", "Graphic Designer", "Digital Marketing Intern"], forbid: ["Python Developer, Django, React"], forbidSelector: ['input[aria-label="Search jobs"]'] },
+  { path: "/search?nepali=0", expect: ["Job Listings", "jobs found", "Software Support Officer"] },
+  { path: "/search?location=Kathmandu&nepali=0", expect: ["Job Listings", "16 jobs found"] },
+  { path: "/search?location=Kathmandu", expect: ["Job Listings", "16 jobs found"] },
   { path: "/search?experience_level=Senior", expect: ["jobs found"] },
-  { path: "/jobs/20", expect: ["Senior Platform Engineer", "Apply on Original Website", "Himalayas", "About this posting", "Copy link"] },
+  { path: "/jobs/20", expect: ["Senior Platform Engineer", "Apply on Original Website", "About this posting", "Copy link"] },
   { path: "/saved", expect: ["Saved Jobs", "All categories", "saved"] },
   { path: "/applications", expect: ["Application Tracker", "Board", "List"] },
-  { path: "/sources", expect: ["Source Management", "Himalayas", "Authorized", "Sync Now", "Sync all"] },
-  { path: "/logs", expect: ["Scraper Logs", "Runs (7 days)"] },
+  // The Sources and Scraper Logs pages were removed 2026-12-07
+  // (source/scraper-log info is Django-admin-only now), so there
+  // is no /sources or /logs route to check anymore.
 ];
 
 async function fetchText(url) {
@@ -26,7 +28,7 @@ async function fetchText(url) {
   return res.text();
 }
 
-async function checkRoute({ path, expect }) {
+async function checkRoute({ path, expect, forbid = [], forbidSelector = [] }) {
   const errors = [];
   const vc = new VirtualConsole();
   vc.on("jsdomError", (e) => errors.push(String(e.detail || e)));
@@ -55,8 +57,17 @@ async function checkRoute({ path, expect }) {
     if (expect.every((s) => text.includes(s))) break;
   }
   const missing = expect.filter((s) => !text.includes(s));
-  const ok = missing.length === 0;
-  console.log(`[${ok ? "PASS" : "FAIL"}] ${path}` + (ok ? "" : ` — missing: ${missing.join(", ")}`));
+  const present = forbid.filter((s) => text.includes(s));
+  const badSelectors = forbidSelector.filter((sel) =>
+    window.document.querySelector(sel),
+  );
+  const ok = missing.length === 0 && present.length === 0 && badSelectors.length === 0;
+  console.log(
+    `[${ok ? "PASS" : "FAIL"}] ${path}` +
+      (ok
+        ? ""
+        : ` — missing: ${missing.join(", ")}; forbidden text present: ${present.join(", ")}; forbidden elements: ${badSelectors.join(", ")}`),
+  );
   if (!ok) {
     console.log("  page text (first 400 chars):", JSON.stringify(text.slice(0, 400)));
   }

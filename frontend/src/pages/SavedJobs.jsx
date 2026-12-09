@@ -6,13 +6,15 @@ import { EmptyState, ErrorBanner, Skeleton } from "../components/ui";
 import { useToast } from "../context/ToastContext";
 import { useApiError } from "../hooks";
 
-const CATEGORIES = ["Web Development", "Software Development", "Python and Backend", "AI and Data", "Other IT Roles"];
-
+// Categories come from GET /api/meta/ (backend JobCategory) —
+// never a hardcoded copy here: this list duplicated FilterBar's
+// and drifted once already (see FilterBar.jsx).
 export default function SavedJobs() {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
+  const [meta, setMeta] = useState(null);
   const { error, showError } = useApiError();
   const { toast } = useToast();
 
@@ -30,6 +32,7 @@ export default function SavedJobs() {
 
   useEffect(() => {
     load();
+    api.getMeta().then(setMeta).catch(() => {});
   }, [load]);
 
   const remove = async (row) => {
@@ -83,7 +86,7 @@ export default function SavedJobs() {
             className="rounded-lg border border-line bg-surface px-2 py-2 text-sm text-ink outline-none focus:border-accent"
           >
             <option value="">All categories</option>
-            {CATEGORIES.map((c) => (
+            {(meta?.categories || []).map((c) => (
               <option key={c} value={c}>{c}</option>
             ))}
           </select>

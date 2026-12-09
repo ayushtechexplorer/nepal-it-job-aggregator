@@ -1,24 +1,2086 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Nepal IT Job Finder</title>
-    <script>
-      /* Apply the saved theme before React loads, so there is no flash. */
-      try {
-        var t = localStorage.getItem("nijf-theme");
-        if (
-          t === "dark" ||
-          (!t && window.matchMedia("(prefers-color-scheme: dark)").matches)
-        ) {
-          document.documentElement.classList.add("dark");
-        }
-      } catch (e) {}
-    </script>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>Nepal IT Job Finder — IT Jobs &amp; Internships in Nepal</title>
+<meta name="description" content="Live IT jobs and internships across Nepal — collected daily, organised by category, and linked straight to the original listing." />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Nepal IT Job Finder — IT Jobs &amp; Internships in Nepal" />
+<meta property="og:description" content="Live IT jobs and internships across Nepal — collected daily, organised by category, and linked straight to the original listing." />
+<meta property="og:image" content="/images/hero-office.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Nepal IT Job Finder — IT Jobs &amp; Internships in Nepal" />
+<meta name="twitter:description" content="Live IT jobs and internships across Nepal — collected daily, organised by category, and linked straight to the original listing." />
+<meta name="twitter:image" content="/images/hero-office.jpg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#FAFAF7; --white:#FFFFFF; --ink:#252923; --muted:#777D78;
+  --green:#527D68; --green-light:#EAF1EC; --green-dark:#294B3B; --green-deep:#1E382C;
+  --border:#E8EBE7; --radius:20px;
+  --shadow:0 20px 50px rgba(37,41,35,.10);
+  --header-h:72px;
+  --font:'Manrope',system-ui,-apple-system,sans-serif;
+  --serif:'Newsreader',Georgia,serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;min-height:36px}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--green);color:#fff}
+.wrap{max-width:1360px;margin:0 auto;padding:0 clamp(16px,4vw,48px)}
+.serif{font-family:var(--serif);font-style:italic;font-weight:500}
+
+/* ---------- Announcement ---------- */
+.announce{background:var(--green-dark);color:#EAF1EC;overflow:hidden;height:38px;display:flex;align-items:center;position:relative;z-index:60}
+.announce-track{display:flex;gap:0;white-space:nowrap;animation:marquee 36s linear infinite;will-change:transform}
+.announce-track span{font-size:12.5px;font-weight:600;letter-spacing:.02em;padding:0 28px;display:flex;align-items:center;gap:28px}
+.announce-track i{width:5px;height:5px;border-radius:50%;background:#9DBFA9;display:inline-block;flex:none}
+@keyframes marquee{to{transform:translateX(-50%)}}
+
+/* ---------- Header ---------- */
+header{position:sticky;top:0;z-index:50;background:rgba(250,250,247,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:border-color .3s, box-shadow .3s}
+header.scrolled{border-bottom-color:var(--border);box-shadow:0 8px 30px rgba(37,41,35,.05)}
+.header-in{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:var(--header-h);gap:16px}
+.logo{font-size:27px;font-weight:800;letter-spacing:-.03em;line-height:1;display:flex;align-items:center;gap:9px;justify-self:center}
+.logo .dot{width:9px;height:9px;border-radius:50%;background:var(--green);margin-top:8px}
+.logo small{display:block;font-size:9px;letter-spacing:.32em;font-weight:700;color:var(--muted);margin-top:3px}
+nav.main{display:flex;gap:4px;align-items:center}
+nav.main>div{position:relative}
+.nav-link{font-size:14.5px;font-weight:600;padding:10px 13px;border-radius:99px;display:inline-flex;align-items:center;gap:5px;transition:background .25s,color .25s;min-height:40px;white-space:nowrap}
+@media(max-width:1280px) and (min-width:1101px){.nav-link{font-size:13.5px;padding:10px 9px}}
+.nav-link svg{transition:transform .3s}
+.nav-link:hover,.nav-link.active{background:var(--green-light);color:var(--green-dark)}
+.nav-link:hover svg,.nav-link.active svg{transform:rotate(180deg)}
+.header-actions{display:flex;align-items:center;gap:6px;justify-self:end}
+.search-pill{display:flex;align-items:center;gap:8px;border:1px solid var(--border);background:var(--white);border-radius:99px;padding:0 16px;height:42px;font-size:13.5px;color:var(--muted);font-weight:600;min-width:190px;transition:border-color .25s, box-shadow .25s}
+.search-pill:hover{border-color:var(--green);box-shadow:0 4px 16px rgba(82,125,104,.12)}
+.icon-btn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;position:relative;transition:background .25s}
+.icon-btn:hover{background:var(--green-light)}
+.count-badge{position:absolute;top:2px;right:0;background:var(--green-dark);color:#fff;font-size:10.5px;font-weight:800;min-width:19px;height:19px;border-radius:99px;display:grid;place-items:center;padding:0 5px;transform:scale(0);transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.count-badge.show{transform:scale(1)}
+.count-badge.bump{animation:bump .4s}
+@keyframes bump{40%{transform:scale(1.45)}}
+.burger{display:none}
+
+/* ---------- Mega menu ---------- */
+.mega{position:absolute;left:0;right:0;top:100%;background:var(--white);border-bottom:1px solid var(--border);box-shadow:0 30px 60px rgba(37,41,35,.10);opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .28s,transform .28s,visibility .28s;z-index:49}
+.mega.open{opacity:1;visibility:visible;transform:translateY(0)}
+.mega-in{display:grid;grid-template-columns:repeat(3,1fr) 320px;gap:40px;padding:36px 0 44px}
+.mega h4{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:16px;font-weight:800}
+.mega ul{list-style:none}
+.mega li a{display:block;padding:6px 0;font-size:15px;font-weight:600;transition:color .2s,transform .2s}
+.mega li a:hover{color:var(--green);transform:translateX(4px)}
+.mega li a span{display:block;font-size:12.5px;color:var(--muted);font-weight:500}
+.mega-feature{border-radius:16px;overflow:hidden;position:relative;min-height:230px;cursor:pointer}
+.mega-feature img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.mega-feature:hover img{transform:scale(1.06)}
+.mega-feature div{position:absolute;left:0;right:0;bottom:0;padding:18px;background:linear-gradient(transparent,rgba(30,56,44,.88));color:#fff}
+.mega-feature b{font-size:17px;display:block}
+.mega-feature span{font-size:13px;opacity:.85}
+.mega-note{grid-column:1/-1;border-top:1px solid var(--border);padding-top:16px;font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center}
+
+/* ---------- Buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border-radius:99px;font-weight:700;font-size:15px;padding:0 28px;height:52px;transition:transform .25s,background .25s,color .25s,box-shadow .25s;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn-dark{background:var(--ink);color:#fff}
+.btn-dark:hover{background:var(--green-dark);box-shadow:0 12px 28px rgba(41,75,59,.28);transform:translateY(-2px)}
+.btn-green{background:var(--green-dark);color:#fff}
+.btn-green:hover{background:var(--green);transform:translateY(-2px);box-shadow:0 12px 28px rgba(82,125,104,.3)}
+.btn-outline{border:1.5px solid var(--ink);color:var(--ink);background:transparent}
+.btn-outline:hover{background:var(--ink);color:#fff;transform:translateY(-2px)}
+.btn-white{background:#fff;color:var(--green-dark)}
+.btn-white:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(0,0,0,.2)}
+.btn svg{transition:transform .25s}
+.btn:hover svg.arr{transform:translateX(4px)}
+
+/* ---------- Hero ---------- */
+.hero{padding:22px clamp(16px,4vw,48px) 10px}
+.hero-panel{position:relative;border-radius:28px;overflow:hidden;background:var(--green-light);display:grid;grid-template-columns:1.05fr .95fr;min-height:480px}
+.hero-copy{padding:clamp(28px,3.5vw,52px);display:flex;flex-direction:column;justify-content:center;position:relative;z-index:2}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:9px;background:#fff;border:1px solid var(--border);border-radius:99px;padding:8px 16px;font-size:12.5px;font-weight:700;color:var(--green-dark);width:fit-content;margin-bottom:26px}
+.hero-eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.hero h1{font-size:clamp(36px,4vw,56px);line-height:1.04;letter-spacing:-.03em;font-weight:800}
+.hero h1 .serif{letter-spacing:-.01em;color:var(--green-dark)}
+.hero p{margin:18px 0 24px;font-size:17.5px;line-height:1.6;color:#4c534d;max-width:480px}
+.hero-ctas{display:flex;gap:12px;flex-wrap:wrap}
+.hero-stats{display:flex;gap:clamp(20px,3vw,44px);margin-top:32px;padding-top:20px;border-top:1px solid rgba(82,125,104,.25)}
+.hero-stats b{font-size:22px;letter-spacing:-.02em;display:block}
+.hero-stats span{font-size:12.5px;color:var(--muted);font-weight:600}
+.hero-media{position:relative;overflow:hidden}
+.hero-media>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 20%}
+.hero-card{position:absolute;left:22px;bottom:22px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-radius:16px;padding:14px 16px;display:flex;gap:13px;align-items:center;box-shadow:var(--shadow);max-width:320px;cursor:pointer;transition:transform .3s}
+.hero-card:hover{transform:translateY(-4px)}
+.hero-card img{width:56px;height:56px;border-radius:10px;object-fit:cover;background:var(--green-light)}
+.hero-card b{font-size:14px;display:block;line-height:1.3}
+.hero-card span{font-size:12.5px;color:var(--green);font-weight:700}
+.hero-card .mini-add{margin-left:6px;width:38px;height:38px;flex:none;border-radius:50%;background:var(--green-dark);color:#fff;display:grid;place-items:center;transition:background .25s,transform .25s}
+.hero-card .mini-add:hover{background:var(--green);transform:scale(1.1)}
+.hero-badge{position:absolute;top:22px;right:22px;background:var(--green-dark);color:#fff;border-radius:99px;padding:9px 17px;font-size:12.5px;font-weight:700;display:flex;gap:8px;align-items:center}
+
+/* ---------- Trust strip ---------- */
+.trust{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:30px 6px 6px}
+.trust div{display:flex;align-items:center;gap:11px;font-size:14px;font-weight:700}
+.trust svg{color:var(--green);flex:none}
+.trust span{color:var(--muted);font-weight:600}
+
+/* ---------- Sections ---------- */
+section{padding:clamp(56px,7vw,96px) 0 0}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:34px}
+.sec-head h2{font-size:clamp(30px,3.4vw,46px);letter-spacing:-.025em;line-height:1.08;font-weight:800;max-width:640px}
+.sec-head h2 .serif{color:var(--green-dark)}
+.sec-head p{color:var(--muted);font-size:16px;line-height:1.6;max-width:420px}
+.kicker{font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:800;color:var(--green);margin-bottom:14px;display:block}
+
+/* ---------- Categories ---------- */
+.cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.cat-card{border-radius:var(--radius);overflow:hidden;position:relative;height:430px;cursor:pointer;background:var(--green-light)}
+.cat-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.cat-card:hover img{transform:scale(1.07)}
+.cat-card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(30,56,44,0) 42%,rgba(30,56,44,.82));transition:opacity .4s}
+.cat-info{position:absolute;left:0;right:0;bottom:0;padding:24px;z-index:2;color:#fff}
+.cat-info h3{font-size:23px;letter-spacing:-.02em;margin-bottom:6px}
+.cat-info p{font-size:13.5px;line-height:1.5;opacity:.88;max-width:250px}
+.cat-link{margin-top:15px;display:inline-flex;align-items:center;gap:8px;background:#fff;color:var(--green-dark);font-size:13.5px;font-weight:800;border-radius:99px;padding:0 18px;height:40px;transition:gap .25s,background .25s}
+.cat-card:hover .cat-link{gap:13px;background:var(--green-light)}
+.cat-count{position:absolute;top:16px;left:16px;z-index:2;background:rgba(255,255,255,.92);border-radius:99px;padding:6px 13px;font-size:12px;font-weight:800;color:var(--green-dark)}
+
+/* ---------- Products carousel ---------- */
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--border);background:#fff;border-radius:99px;padding:0 19px;height:42px;font-size:14px;font-weight:700;transition:all .25s}
+.chip:hover{border-color:var(--green);color:var(--green-dark)}
+.chip.active{background:var(--green-dark);border-color:var(--green-dark);color:#fff}
+.carousel-nav{display:flex;gap:8px}
+.car-btn{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--border);background:#fff;display:grid;place-items:center;transition:all .25s}
+.car-btn:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.track{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 22px;scrollbar-width:none;scroll-behavior:smooth}
+.track::-webkit-scrollbar{display:none}
+.p-card{flex:0 0 calc((100% - 54px)/4);scroll-snap-align:start;background:#fff;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:transform .35s,box-shadow .35s;display:flex;flex-direction:column;cursor:pointer}
+.p-card:hover{transform:translateY(-6px);box-shadow:var(--shadow)}
+.p-media{position:relative;background:#F3F5F1;aspect-ratio:1/.92;overflow:hidden;cursor:pointer}
+.p-media img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.p-card:hover .p-media img{transform:scale(1.07)}
+.p-badge{position:absolute;top:13px;left:13px;background:var(--green-dark);color:#fff;font-size:11px;font-weight:800;letter-spacing:.05em;padding:6px 11px;border-radius:99px;text-transform:uppercase}
+.p-badge.alt{background:#fff;color:var(--green-dark);border:1px solid var(--border)}
+.wish-btn{position:absolute;top:11px;right:11px;width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 4px 14px rgba(37,41,35,.12);transition:transform .25s}
+.wish-btn:hover{transform:scale(1.12)}
+.wish-btn svg{transition:all .25s}
+.wish-btn.active svg{fill:#c2452d;stroke:#c2452d}
+.wish-btn.active{animation:pop .35s}
+@keyframes pop{40%{transform:scale(1.25)}}
+.quick-hint{position:absolute;left:50%;bottom:13px;transform:translate(-50%,16px);background:rgba(37,41,35,.88);color:#fff;font-size:12.5px;font-weight:700;padding:8px 16px;border-radius:99px;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap}
+.p-card:hover .quick-hint{opacity:1;transform:translate(-50%,0)}
+.p-body{padding:18px 18px 20px;display:flex;flex-direction:column;flex:1}
+.p-brand{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--green);font-weight:800;margin-bottom:6px}
+.p-name{font-size:16.5px;font-weight:700;line-height:1.35;letter-spacing:-.01em;cursor:pointer}
+.p-name:hover{color:var(--green-dark)}
+.p-rating{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:var(--muted);font-weight:600}
+.p-rating .stars{color:#D9A441;letter-spacing:1px;font-size:12px}
+.p-stock{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--muted);margin-top:7px}
+.p-stock i{width:8px;height:8px;border-radius:50%;background:#3d9d63;flex:none}
+.p-stock.low i{background:#D9A441}
+.p-foot{margin-top:auto;padding-top:16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.p-price{font-size:19px;font-weight:800;letter-spacing:-.02em}
+.p-price s{font-size:14px;color:var(--muted);font-weight:600;margin-right:6px}
+.add-btn{background:var(--ink);color:#fff;border-radius:99px;height:44px;padding:0 20px;font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:8px;transition:background .25s,transform .25s}
+.apply-btn{background:var(--green-dark);color:#fff;border-radius:99px;height:44px;padding:0 20px;font-size:14px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;transition:background .25s,transform .25s}
+.apply-btn:hover{background:var(--green);transform:translateY(-2px)}
+.add-btn:hover{background:var(--green-dark);transform:translateY(-2px)}
+.add-btn.added{background:var(--green)}
+
+/* ---------- Solutions ---------- */
+.solutions{border-radius:28px;overflow:hidden;position:relative;background:var(--green-dark);color:#fff;display:grid;grid-template-columns:1fr 1.1fr;min-height:480px}
+.solutions-copy{padding:clamp(36px,5vw,68px);display:flex;flex-direction:column;justify-content:center}
+.solutions-copy h2{font-size:clamp(30px,3.4vw,46px);letter-spacing:-.025em;line-height:1.1;font-weight:800}
+.solutions-copy h2 .serif{color:#B9D6C2}
+.solutions-copy p{margin:18px 0 30px;font-size:16.5px;line-height:1.65;color:rgba(255,255,255,.78);max-width:440px}
+.solutions-list{list-style:none;margin-bottom:34px;display:grid;gap:12px}
+.solutions-list li{display:flex;gap:11px;align-items:center;font-weight:600;font-size:15px}
+.solutions-list svg{color:#9DBFA9;flex:none}
+.solutions-media{position:relative;min-height:320px}
+.solutions-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.solutions-media::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--green-dark) 0%,transparent 26%)}
+.sol-stat{position:absolute;right:22px;bottom:22px;z-index:2;background:rgba(255,255,255,.94);color:var(--ink);border-radius:16px;padding:16px 20px;box-shadow:var(--shadow)}
+.sol-stat b{font-size:24px;letter-spacing:-.02em;display:block}
+.sol-stat span{font-size:12.5px;color:var(--muted);font-weight:600}
+
+/* ---------- Brands ---------- */
+.brands{border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:34px 0 38px;margin-top:clamp(56px,7vw,96px);overflow:hidden}
+.brands p{text-align:center;font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:800;color:var(--muted);margin-bottom:26px}
+.brand-marquee{overflow:hidden;cursor:grab;touch-action:pan-y;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.brand-marquee.dragging{cursor:grabbing}
+.brand-marquee:focus-visible{outline:2px solid var(--green);outline-offset:4px}
+.brand-track{display:flex;width:max-content;will-change:transform;user-select:none;-webkit-user-select:none}
+.brand-set{display:flex;align-items:center;gap:clamp(48px,6.5vw,96px);padding-right:clamp(48px,6.5vw,96px);flex:none}
+.brand-set span{font-size:clamp(19px,2.2vw,27px);font-weight:800;letter-spacing:-.02em;color:#9aa39c;transition:color .3s;white-space:nowrap;pointer-events:none}
+.brand-marquee:hover .brand-set span{color:#8a958c}
+.brand-set span:hover{color:var(--green-dark)}
+.brand-set span.light{font-weight:500}
+.brand-set span.serif{font-weight:500;letter-spacing:0}
+.brand-hint{text-align:center;font-size:11.5px;letter-spacing:.04em;color:#b3bab3;font-weight:600;margin-top:18px;text-transform:none}
+
+/* ---------- Why ---------- */
+.why-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.why-item{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:28px 24px;transition:transform .35s,box-shadow .35s}
+.why-item:hover{transform:translateY(-5px);box-shadow:var(--shadow)}
+.why-num{font-family:var(--serif);font-style:italic;font-size:15px;color:var(--green);display:block;margin-bottom:34px}
+.why-ic{width:46px;height:46px;color:var(--green-dark);margin-bottom:16px}
+.why-item h3{font-size:18px;letter-spacing:-.01em;margin-bottom:9px}
+.why-item p{font-size:14.5px;line-height:1.6;color:var(--muted)}
+
+/* ---------- Featured ---------- */
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.feat-card{border-radius:var(--radius);overflow:hidden;background:#fff;border:1px solid var(--border);transition:transform .35s,box-shadow .35s}
+.feat-card:hover{transform:translateY(-6px);box-shadow:var(--shadow)}
+.feat-media{aspect-ratio:4/3;overflow:hidden;position:relative;background:#F3F5F1}
+.feat-media img{width:100%;height:100%;object-fit:cover;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.feat-card:hover .feat-media img{transform:scale(1.06)}
+.feat-tag{position:absolute;top:14px;left:14px;background:#fff;border-radius:99px;padding:7px 14px;font-size:12px;font-weight:800;color:var(--green-dark)}
+.feat-body{padding:24px}
+.feat-body h3{font-size:21px;letter-spacing:-.02em;margin-bottom:8px}
+.feat-body p{font-size:14.5px;line-height:1.6;color:var(--muted);margin-bottom:18px}
+.feat-link{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:14.5px;color:var(--green-dark);transition:gap .25s;min-height:36px}
+.feat-link:hover{gap:13px}
+
+/* ---------- Testimonial ---------- */
+.testi{background:var(--green-light);border-radius:28px;padding:clamp(36px,5vw,64px);display:grid;grid-template-columns:auto 1fr;gap:clamp(24px,4vw,56px);align-items:center}
+.testi blockquote{font-size:clamp(22px,2.6vw,32px);line-height:1.35;letter-spacing:-.015em;font-weight:700}
+.testi blockquote .serif{color:var(--green-dark)}
+.testi figcaption{margin-top:18px;font-size:14.5px;color:var(--muted);font-weight:600}
+.testi figcaption b{color:var(--ink)}
+.testi .avatar{width:110px;height:110px;border-radius:50%;object-fit:cover;border:5px solid #fff;box-shadow:var(--shadow)}
+
+/* ---------- Newsletter ---------- */
+.newsletter{background:var(--green-dark);border-radius:28px;color:#fff;padding:clamp(40px,6vw,72px);text-align:center;position:relative;overflow:hidden}
+.newsletter::before,.newsletter::after{content:"";position:absolute;border-radius:50%;border:1.5px solid rgba(255,255,255,.09)}
+.newsletter::before{width:420px;height:420px;top:-220px;left:-120px}
+.newsletter::after{width:520px;height:520px;bottom:-320px;right:-160px}
+.newsletter h2{font-size:clamp(30px,3.6vw,48px);letter-spacing:-.025em;font-weight:800;position:relative;z-index:1}
+.newsletter h2 .serif{color:#B9D6C2}
+.newsletter p{margin:16px auto 30px;color:rgba(255,255,255,.75);font-size:16px;line-height:1.6;max-width:480px;position:relative;z-index:1}
+.news-form{display:flex;gap:10px;max-width:520px;margin:0 auto;position:relative;z-index:1}
+.news-form input{flex:1;height:54px;border-radius:99px;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;padding:0 22px;font-size:15px;font-family:inherit;outline:none;transition:border-color .25s;min-width:0}
+.news-form input::placeholder{color:rgba(255,255,255,.55)}
+.news-form input:focus{border-color:#fff}
+.news-msg{margin-top:16px;font-size:14px;font-weight:700;min-height:20px;position:relative;z-index:1}
+.news-msg.ok{color:#B9D6C2}.news-msg.err{color:#f0b8a6}
+
+/* ---------- Footer ---------- */
+footer{background:var(--green-deep);color:#DCE8DF;margin-top:clamp(64px,8vw,110px)}
+.foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:44px;padding:64px 0 48px}
+.foot-logo{font-size:30px;font-weight:800;letter-spacing:-.03em;color:#fff;display:flex;gap:9px;align-items:center}
+.foot-logo i{width:9px;height:9px;border-radius:50%;background:#9DBFA9;margin-top:9px}
+footer p.tag{margin:16px 0 22px;font-size:14.5px;line-height:1.65;color:rgba(220,232,223,.72);max-width:300px}
+.socials{display:flex;gap:9px}
+.socials a{width:42px;height:42px;border-radius:50%;border:1.5px solid rgba(255,255,255,.22);display:grid;place-items:center;transition:all .25s;color:#fff}
+.socials a:hover{background:#fff;color:var(--green-dark);transform:translateY(-3px)}
+footer h4{color:#fff;font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:18px}
+footer ul{list-style:none}
+footer li a{display:inline-block;padding:5px 0;font-size:14.5px;color:rgba(220,232,223,.78);transition:color .2s,transform .2s;min-height:32px}
+footer li a:hover{color:#fff;transform:translateX(4px)}
+.foot-bottom{border-top:1px solid rgba(255,255,255,.12);padding:22px 0 30px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:13px;color:rgba(220,232,223,.6)}
+
+/* ---------- Overlays: drawer / modal / search ---------- */
+.scrim{position:fixed;inset:0;background:rgba(30,40,33,.5);backdrop-filter:blur(3px);opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s;z-index:80}
+.scrim.show{opacity:1;visibility:visible}
+.drawer{position:fixed;top:0;right:0;height:100dvh;width:min(430px,94vw);background:#fff;z-index:90;transform:translateX(105%);transition:transform .45s cubic-bezier(.32,.72,.24,1),visibility 0s linear .45s;display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(0,0,0,.18);visibility:hidden}
+.drawer.open{transform:translateX(0);visibility:visible;transition:transform .45s cubic-bezier(.32,.72,.24,1),visibility 0s}
+.drawer.left{right:auto;left:0;transform:translateX(-105%);box-shadow:20px 0 60px rgba(0,0,0,.18)}
+.drawer.left.open{transform:translateX(0)}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;padding:22px 24px;border-bottom:1px solid var(--border)}
+.drawer-head h3{font-size:20px;letter-spacing:-.02em}
+.drawer-head h3 span{color:var(--green);font-size:15px;font-weight:700}
+.close-btn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--green-light);transition:transform .3s,background .3s}
+.close-btn:hover{transform:rotate(90deg);background:var(--border)}
+.free-ship{padding:16px 24px;background:var(--green-light);font-size:13.5px;font-weight:600;color:var(--green-dark)}
+.free-ship .bar{height:7px;background:#fff;border-radius:99px;margin-top:9px;overflow:hidden}
+.free-ship .bar i{display:block;height:100%;background:var(--green);border-radius:99px;transition:width .5s cubic-bezier(.2,.8,.2,1);width:0}
+.cart-items{flex:1;overflow-y:auto;padding:8px 24px}
+.cart-empty{text-align:center;padding:56px 10px;color:var(--muted)}
+.cart-empty svg{margin:0 auto 16px;color:#c3ccc4}
+.cart-empty b{color:var(--ink);font-size:17px;display:block;margin-bottom:6px}
+.cart-item{display:flex;gap:14px;padding:16px 0;border-bottom:1px solid var(--border);animation:slideIn .35s}
+@keyframes slideIn{from{opacity:0;transform:translateX(18px)}}
+.cart-item img{width:76px;height:76px;border-radius:12px;object-fit:cover;background:#F3F5F1;flex:none}
+.cart-item h5{font-size:14.5px;line-height:1.35;margin-bottom:3px}
+.cart-item .ci-brand{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--green);font-weight:800}
+.ci-row{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+.qty{display:inline-flex;align-items:center;border:1.5px solid var(--border);border-radius:99px;overflow:hidden}
+.qty button{width:36px;height:36px;display:grid;place-items:center;font-size:17px;font-weight:700;transition:background .2s;min-height:36px}
+.qty button:hover{background:var(--green-light)}
+.qty b{min-width:26px;text-align:center;font-size:14.5px}
+.ci-price{font-weight:800;font-size:15.5px}
+.ci-remove{font-size:12.5px;color:var(--muted);font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:32px}
+.ci-remove:hover{color:#c2452d}
+.drawer-foot{border-top:1px solid var(--border);padding:20px 24px 26px}
+.subtotal{display:flex;justify-content:space-between;font-size:16px;margin-bottom:6px}
+.subtotal b{font-size:19px}
+.drawer-foot .note{font-size:12.5px;color:var(--muted);margin-bottom:16px}
+.drawer-foot .btn{width:100%}
+
+/* mobile nav */
+.mnav{padding:14px 24px;overflow-y:auto;flex:1}
+.mnav a.mlink{display:flex;justify-content:space-between;align-items:center;padding:15px 0;border-bottom:1px solid var(--border);font-size:17px;font-weight:700;min-height:52px}
+.mnav .sub{padding:4px 0 10px 14px;display:none}
+.mnav .sub.open{display:block}
+.mnav .sub a{display:block;padding:8px 0;font-size:14.5px;color:var(--muted);font-weight:600;min-height:36px}
+.mnav-foot{padding:20px 24px;border-top:1px solid var(--border);font-size:13.5px;color:var(--muted);line-height:1.7}
+
+/* search overlay */
+.search-overlay{position:fixed;inset:0;z-index:95;background:rgba(250,250,247,.98);opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s;overflow-y:auto}
+.search-overlay.open{opacity:1;visibility:visible}
+.search-in{max-width:860px;margin:0 auto;padding:34px 20px 60px}
+.search-top{display:flex;justify-content:flex-end}
+.search-box{display:flex;align-items:center;gap:14px;border-bottom:2.5px solid var(--ink);padding:14px 4px;margin-top:6px}
+.search-box input{flex:1;border:none;background:none;font-size:clamp(24px,4vw,38px);font-weight:700;letter-spacing:-.02em;font-family:inherit;outline:none;color:var(--ink);min-width:0}
+.search-box input::placeholder{color:#c6ccc6}
+.search-chips{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0 8px;align-items:center}
+.search-chips span{font-size:13px;color:var(--muted);font-weight:700;margin-right:4px}
+.search-results{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.sr-item{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid var(--border);border-radius:16px;padding:12px;cursor:pointer;transition:transform .25s,box-shadow .25s;text-align:left;width:100%}
+.sr-item:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.sr-item img{width:62px;height:62px;border-radius:10px;object-fit:cover;background:#F3F5F1;flex:none}
+.sr-item b{font-size:14.5px;display:block;line-height:1.3;color:var(--ink)}
+.sr-item .sr-brand{font-size:12px;color:var(--green);font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.sr-item .sr-price{margin-left:auto;font-weight:800;font-size:15px;flex:none}
+.sr-none{grid-column:1/-1;text-align:center;color:var(--muted);padding:36px 0;font-size:15.5px}
+
+/* quick view modal */
+.modal{position:fixed;inset:0;z-index:96;display:grid;place-items:center;padding:18px;visibility:hidden}
+.modal.open{visibility:visible}
+.modal .scrim2{position:absolute;inset:0;background:rgba(30,40,33,.55);backdrop-filter:blur(3px);opacity:0;transition:opacity .35s}
+.modal.open .scrim2{opacity:1}
+.modal-card{position:relative;background:#fff;border-radius:24px;max-width:880px;width:100%;max-height:92dvh;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;opacity:0;transform:translateY(26px) scale(.98);transition:opacity .4s,transform .4s cubic-bezier(.2,.8,.2,1)}
+.modal-card.simple{grid-template-columns:1fr;max-width:480px}
+.modal.open .modal-card{opacity:1;transform:none}
+.modal-media{background:#F3F5F1;position:relative;min-height:340px}
+.modal-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.modal-body{padding:clamp(24px,3.5vw,40px)}
+.modal-body .p-brand{font-size:12px}
+.modal-body h3{font-size:27px;letter-spacing:-.025em;line-height:1.15;margin:6px 0 10px}
+.modal-price{font-size:24px;font-weight:800;display:flex;gap:10px;align-items:baseline}
+.modal-price s{font-size:16px;color:var(--muted);font-weight:600}
+.modal-desc{margin:16px 0;font-size:15px;line-height:1.65;color:#4c534d}
+.modal-meta{display:grid;gap:9px;font-size:14px;margin:18px 0;padding:16px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.modal-meta div{display:flex;justify-content:space-between}
+.modal-meta span{color:var(--muted);font-weight:600}
+.modal-meta b{font-weight:700}
+.modal-actions{display:flex;gap:10px;align-items:stretch;margin-top:20px}
+.modal-actions .qty{height:52px;border-radius:99px}
+.modal-actions .qty button{width:42px;height:50px}
+.modal-actions .btn{flex:1}
+.sample-note{margin-top:16px;background:var(--green-light);border-radius:12px;padding:12px 15px;font-size:12.5px;line-height:1.55;color:var(--green-dark);font-weight:600}
+.modal-close{position:absolute;top:14px;right:14px;z-index:3}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,90px);background:var(--ink);color:#fff;border-radius:99px;padding:14px 24px;font-size:14.5px;font-weight:700;z-index:120;display:flex;gap:10px;align-items:center;box-shadow:0 18px 40px rgba(0,0,0,.25);transition:transform .45s cubic-bezier(.34,1.3,.64,1);max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+.toast svg{color:#9DBFA9;flex:none}
+
+/* reveal */
+.reveal{transform:translateY(24px);transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{transform:none}
+.reveal.d1{transition-delay:.08s}.reveal.d2{transition-delay:.16s}.reveal.d3{transition-delay:.24s}
+
+/* ---------- Responsive ---------- */
+@media(min-width:1101px){
+  .track{display:grid;grid-template-columns:repeat(4,1fr);overflow:visible;padding-bottom:6px}
+  .p-card{flex:none}
+  .carousel-nav{display:none}
+}
+@media(max-width:1100px){
+  #searchIconBtn{display:grid!important}
+  nav.main{display:none}
+  .burger{display:grid}
+  .header-in{grid-template-columns:auto 1fr auto}
+  .logo{justify-self:start}
+  .search-pill{display:none}
+  .cat-grid{grid-template-columns:repeat(2,1fr)}
+  .cat-card{height:360px}
+  .why-grid{grid-template-columns:repeat(2,1fr)}
+  .mega{display:none}
+  .p-card{flex-basis:calc((100% - 36px)/3)}
+}
+@media(max-width:820px){
+  .hero-panel{grid-template-columns:1fr;min-height:0}
+  .hero-media{min-height:340px;order:-1}
+  .hero-card{left:14px;bottom:14px;right:14px;max-width:none}
+  .solutions{grid-template-columns:1fr}
+  .solutions-media{min-height:280px;order:-1}
+  .solutions-media::after{background:linear-gradient(0deg,var(--green-dark) 0%,transparent 30%)}
+  .feat-grid{grid-template-columns:1fr}
+  .foot-grid{grid-template-columns:1fr 1fr}
+  .modal-card{grid-template-columns:1fr}
+  .modal-media{min-height:280px;position:relative;height:280px}
+  .testi{grid-template-columns:1fr;text-align:center;justify-items:center}
+  .p-card{flex-basis:calc((100% - 18px)/2)}
+  .search-results{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+  .p-card{flex-basis:82%}
+  .cat-grid{grid-template-columns:1fr}
+  .cat-card{height:300px}
+  .why-grid{grid-template-columns:1fr}
+  .news-form{flex-direction:column}
+  .news-form .btn{width:100%}
+  .hero-stats{gap:18px}
+  .hero-stats b{font-size:19px}
+  .sec-head{flex-direction:column;align-items:flex-start}
+  .foot-grid{grid-template-columns:1fr}
+  .account-btn{display:none}
+  .logo{font-size:24px}
+  .modal-actions{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important;scroll-behavior:auto!important}
+  .reveal{opacity:1;transform:none}
+}
+
+/* ============ Nepal IT Job Finder — additions (Medora's own CSS above is untouched) ============ */
+.view[hidden]{display:none}
+.view{padding:26px 0 10px}
+.view .sec-head{margin-bottom:26px}
+
+/* Art panels — same slots and sizes as Medora's photos, green gradients instead */
+.hero-art{position:absolute;inset:0;background:linear-gradient(140deg,rgba(157,191,169,.30) 0%,rgba(82,125,104,.22) 48%,rgba(41,75,59,.42) 100%),url(/images/hero-office.jpg),linear-gradient(140deg,#9DBFA9 0%,#527D68 48%,#294B3B 100%);background-size:cover,cover,cover;background-position:center;background-color:#527D68}
+.hero-art::after{content:"";position:absolute;inset:0;background:radial-gradient(420px 220px at 78% 18%,rgba(255,255,255,.28),transparent 60%),radial-gradient(300px 300px at 12% 88%,rgba(30,56,44,.35),transparent 65%)}
+.mini-art{width:56px;height:56px;border-radius:10px;flex:none;background:linear-gradient(135deg,#EAF1EC,#9DBFA9);display:grid;place-items:center;font-family:var(--serif);font-style:italic;font-size:24px;color:var(--green-dark)}
+.cat-art{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(150deg,#7ba58d,#527D68 55%,#294B3B)}
+.cat-art span{font-family:var(--serif);font-style:italic;font-size:120px;color:rgba(255,255,255,.9);line-height:1}
+.cat-art.v1{background:linear-gradient(150deg,#9DBFA9,#527D68 60%,#1E382C)}
+.cat-art.v2{background:linear-gradient(150deg,#B9D6C2,#527D68 55%,#294B3B)}
+.cat-art.v3{background:linear-gradient(150deg,#6f9c7f,#294B3B 70%,#1E382C)}
+.sol-art{position:absolute;inset:0;background:linear-gradient(120deg,rgba(60,102,80,.30),rgba(41,75,59,.42) 55%,rgba(30,56,44,.55)),url(/images/solutions-seeker.jpg),linear-gradient(120deg,#3c6650,#294B3B 55%,#1E382C);background-size:cover,cover,cover;background-position:center;background-color:#294B3B}
+.sol-art::after{content:"";position:absolute;inset:0;background:radial-gradient(360px 200px at 80% 20%,rgba(255,255,255,.14),transparent 60%)}
+.p-art{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(140deg,#EAF1EC,#B9D6C2 55%,#9DBFA9)}
+.p-art span{font-family:var(--serif);font-style:italic;font-size:64px;color:var(--green-dark)}
+.p-art.v1{background:linear-gradient(140deg,#EAF1EC,#9DBFA9 60%,#527D68)}
+.p-art.v2{background:linear-gradient(140deg,#F3F5F1,#B9D6C2 55%,#7ba58d)}
+.p-art.v3{background:linear-gradient(140deg,#EAF1EC,#9DBFA9 50%,#294B3B)}
+.p-card{position:relative}
+.p-card .wish-btn{position:absolute;top:11px;right:11px;z-index:3}
+.sr-art{width:62px;height:62px;border-radius:10px;flex:none;background:linear-gradient(135deg,#EAF1EC,#9DBFA9);display:grid;place-items:center;font-family:var(--serif);font-style:italic;font-size:26px;color:var(--green-dark)}
+.ci-art{width:76px;height:76px;border-radius:12px;flex:none;background:linear-gradient(135deg,#EAF1EC,#9DBFA9);display:grid;place-items:center;font-family:var(--serif);font-style:italic;font-size:30px;color:var(--green-dark)}
+.qm-art{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(140deg,#EAF1EC,#B9D6C2 55%,#527D68)}
+.qm-art span{font-family:var(--serif);font-style:italic;font-size:110px;color:var(--green-dark)}
+.mega-art{border-radius:16px;overflow:hidden;position:relative;min-height:230px;display:grid;place-items:center;background:linear-gradient(150deg,#9DBFA9,#527D68 60%,#294B3B);cursor:pointer}
+.mega-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.mega-art:hover img{transform:scale(1.06)}
+.mega-art .mega-letter{font-family:var(--serif);font-style:italic;font-size:90px;color:rgba(255,255,255,.9)}
+.mega-art>div{position:absolute;left:0;right:0;bottom:0;padding:18px;background:linear-gradient(transparent,rgba(30,56,44,.88));color:#fff}
+.mega-art b{font-size:17px;display:block}
+.mega-art .sub{font-size:13px;opacity:.85}
+.avatar-init{display:grid;place-items:center;font-family:var(--serif);font-style:italic;font-size:44px;color:var(--green-dark);background:linear-gradient(135deg,#EAF1EC,#B9D6C2)}
+
+/* Filter panel (search view) */
+.filter-panel{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:22px}
+.fp-row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
+.fp-row:last-child{margin-bottom:0}
+.fp-search{flex:1;min-width:220px;height:52px;border:1.5px solid var(--border);border-radius:99px;padding:0 22px;font-size:15px;font-family:inherit;outline:none;background:#fff}
+.fp-search:focus{border-color:var(--green)}
+.f-field{display:flex;flex-direction:column;gap:6px;flex:1;min-width:150px}
+.f-label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--muted)}
+.f-select{height:46px;border:1.5px solid var(--border);border-radius:99px;padding:0 16px;font-size:14px;font-weight:600;font-family:inherit;background:#fff;outline:none;width:100%}
+.f-select:focus{border-color:var(--green)}
+.switch{position:relative;width:52px;height:30px;border-radius:99px;background:#D8DED8;flex:none;transition:background .25s;min-height:30px}
+.switch.on{background:var(--green)}
+.switch .knob{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.18);transition:left .25s}
+.switch.on .knob{left:25px}
+.fp-toggle{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700}
+.fp-toggle small{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.fp-count{font-size:14px;color:var(--muted);font-weight:700;margin-left:auto;align-self:center}
+
+/* Results grid */
+.results-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+@media(max-width:1100px){.results-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:820px){.results-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.results-grid{grid-template-columns:1fr}}
+
+/* Job details */
+.jd-grid{display:grid;grid-template-columns:1fr 320px;gap:18px;align-items:start}
+@media(max-width:820px){.jd-grid{grid-template-columns:1fr}}
+.jd-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:28px}
+.jd-card h1{font-size:clamp(26px,3vw,34px);letter-spacing:-.02em;line-height:1.15;font-weight:800}
+.jd-company{margin-top:8px;font-size:15.5px;color:var(--muted);font-weight:600}
+.jd-badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.jd-meta{display:grid;grid-template-columns:1fr 1fr;gap:14px 24px;border-top:1px solid var(--border);margin-top:22px;padding-top:20px;font-size:14.5px}
+.jd-meta dt{color:var(--muted);font-weight:600;font-size:12.5px;margin-bottom:3px}
+.jd-meta dd{font-weight:700}
+.jd-sec{margin-top:22px}
+.jd-sec h2{font-size:15px;font-weight:800;margin-bottom:8px}
+.jd-sec p{font-size:15px;line-height:1.7;color:#4c534d;white-space:pre-wrap}
+.jd-desc{font-size:15px;line-height:1.7;color:#4c534d}
+.jd-desc h3,.modal-desc h3{font-size:15px;font-weight:800;color:var(--ink);margin:16px 0 6px}
+.jd-desc h3:first-child,.modal-desc h3:first-child{margin-top:0}
+.jd-desc p,.modal-desc p{margin:0 0 10px}
+.jd-desc ul,.modal-desc ul{margin:0 0 12px;padding-left:20px;list-style:disc}
+.jd-desc li,.modal-desc li{margin-bottom:5px}
+.sk-chips{display:flex;flex-wrap:wrap;gap:8px}
+.sk-chip{border:1.5px solid var(--border);background:var(--green-light);color:var(--green-dark);border-radius:99px;padding:7px 14px;font-size:13px;font-weight:700}
+.jd-side{position:sticky;top:88px;display:grid;gap:14px}
+.jd-side .jd-card{padding:20px}
+.jd-actions{display:grid;gap:10px}
+.jd-actions .btn{width:100%}
+.jd-about dl{display:grid;gap:10px;font-size:14px;margin-top:12px}
+.jd-about dl div{display:flex;justify-content:space-between;gap:12px}
+.jd-about dt{color:var(--muted);font-weight:600}
+.jd-about dd{font-weight:700;text-align:right}
+
+/* Kanban board (applications) */
+.kb-cols{display:grid;grid-template-columns:repeat(6,minmax(210px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px}
+.kb-col{background:#fff;border:1px solid var(--border);border-radius:16px;padding:14px;min-height:180px}
+.kb-col.drag-over{border-color:var(--green);background:var(--green-light)}
+.kb-col h4{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.kb-col .kb-count{font-size:12px;color:var(--muted);font-weight:700;margin-bottom:12px;display:block}
+.kb-card{border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--bg);cursor:grab}
+.kb-card:active{cursor:grabbing}
+.kb-card b{font-size:14px;display:block;line-height:1.35}
+.kb-card span{font-size:12.5px;color:var(--muted);font-weight:600;display:block;margin-top:2px}
+.kb-card .kb-del{margin-top:8px;font-size:12.5px;color:var(--muted);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.kb-card .kb-del:hover{color:#c2452d}
+
+/* Application list rows */
+.app-row{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:22px;margin-bottom:14px}
+.app-row .f-select{height:42px}
+.app-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+@media(max-width:820px){.app-grid{grid-template-columns:1fr}}
+.app-row textarea{width:100%;border:1.5px solid var(--border);border-radius:12px;padding:10px 12px;font-size:14px;font-family:inherit;outline:none;resize:vertical;min-height:64px}
+.app-row textarea:focus{border-color:var(--green)}
+
+/* Pager + empty / loading states */
+.pager{display:flex;align-items:center;gap:10px;margin-top:22px;justify-content:center}
+.pager .pg-info{font-size:14px;font-weight:700;color:var(--muted)}
+.view-empty{text-align:center;color:var(--muted);padding:44px 10px;font-size:15.5px;background:#fff;border:1px solid var(--border);border-radius:var(--radius)}
+.view-empty b{color:var(--ink);font-size:17px;display:block;margin-bottom:6px}
+.skel{border-radius:var(--radius);background:linear-gradient(90deg,#EFF1EE,#E3E7E2,#EFF1EE);background-size:200% 100%;animation:sk 1.2s linear infinite;min-height:220px}
+@keyframes sk{to{background-position:-200% 0}}
+.err-note{background:#FDF0EC;border:1px solid #F0C4B8;color:#8a3b26;border-radius:16px;padding:16px 20px;font-size:14.5px;font-weight:600;margin-bottom:18px}
+.back-link{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:14.5px;color:var(--green-dark);margin-bottom:18px;min-height:36px}
+</style>
+</head>
+<body>
+
+<!-- Announcement -->
+<div class="announce" aria-hidden="true"><div class="announce-track" id="announceTrack"></div></div>
+
+<!-- Header -->
+<header id="header">
+  <div class="wrap header-in">
+    <button class="icon-btn burger" id="burgerBtn" aria-label="Open menu">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="14" y2="17"/></svg>
+    </button>
+    <nav class="main" id="mainNav" aria-label="Main">
+        <a class="nav-link" href="#/" data-nav="home">Home</a>
+        <a class="nav-link" href="#/search" data-nav="search">Search job</a>
+        <button class="nav-link has-mega" data-nav="categories" data-mega="categories" aria-haspopup="true" aria-expanded="false">Categories</button>
+        <a class="nav-link" href="#/saved" data-nav="saved">Saved Jobs</a>
+      </nav>
+    <a class="logo" href="#/" aria-label="Nepal IT Job Finder home">Nepal IT Job Finder<span class="dot"></span></a>
+    <div class="header-actions">
+      <button class="search-pill" id="searchPill" aria-label="Search jobs">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+        Search jobs, skills, companies…
+      </button>
+      <button class="icon-btn" id="searchIconBtn" aria-label="Search" style="display:none" >
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+      </button>
+      <button class="icon-btn account-btn" id="accountBtn" aria-label="Profile">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+      </button>
+      <button class="icon-btn" id="wishBtn" aria-label="Saved jobs">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 1 0-7.8 7.8l1 1L12 21.2l6.8-6.8 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+        <span class="count-badge" id="wishCount">0</span>
+      </button>
+      <button class="icon-btn" id="cartBtn" aria-label="Jobs">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="19" height="14" rx="3"/><path d="M8.5 7V5.5A2.5 2.5 0 0 1 11 3h2a2.5 2.5 0 0 1 2.5 2.5V7"/><path d="M2.5 12.5h19"/></svg>
+      </button>
+    </div>
+  </div>
+  <!-- Mega menu -->
+  <div class="mega" id="megaMenu"><div class="wrap mega-in" id="megaContent"></div></div>
+</header>
+
+<main id="homeView">
+  <!-- Hero -->
+  <div class="wrap hero">
+    <div class="hero-panel">
+      <div class="hero-copy">
+        <h1>Your next IT role starts <span class="serif">right here.</span></h1>
+        <p>Live IT jobs and internships across Nepal — collected daily, organised by category, and linked straight to the original listing.</p>
+        <div class="hero-ctas">
+          <a class="btn btn-dark" href="#/search">Browse jobs
+            <svg class="arr" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="12" x2="20" y2="12"/><polyline points="13 5 20 12 13 19"/></svg></a>
+        </div>
+        <div class="hero-stats">
+          <div><b id="hsTotal">—</b><span>Total jobs</span></div>
+          <div><b id="hsNepali">—</b><span>Nepali-company jobs</span></div>
+          <div><b id="hsClosing">—</b><span>Closing soon</span></div>
+          <div><b id="hsSources">—</b><span>Sources checked</span></div>
+        </div>
+      </div>
+      <div class="hero-media">
+        <div class="hero-art" id="heroArt" aria-hidden="true"></div>
+        <div class="hero-badge">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><polyline points="9 11.5 11 13.5 15 9.5"/></svg>
+          Live listings
+        </div>
+        <div class="hero-card" id="heroCard" role="button" tabindex="0" aria-label="Featured job">
+          <div class="mini-art" id="hcArt" aria-hidden="true"></div>
+          <div><b id="hcTitle">Loading the latest job…</b><span id="hcMeta"></span></div>
+          <button class="mini-add" id="hcSave" aria-label="Save this job">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="trust">
+      <div><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><polyline points="9 11.5 11 13.5 15 9.5"/></svg>Live listings <span>· collected daily</span></div>
+      <div><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="5" width="14" height="12" rx="1"/><path d="M15 9h4l4 4v4h-8z"/><circle cx="6" cy="19" r="1.8"/><circle cx="18" cy="19" r="1.8"/></svg>Nepali portals <span>· and remote roles</span></div>
+      <div><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><polyline points="3 3 3 8 8 8"/></svg>Apply on the original site <span>· never through us</span></div>
+      <div><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 21l1.9-5.6A8.5 8.5 0 1 1 21 11.5z"/></svg>Free to use <span>· no account needed</span></div>
+    </div>
+  </div>
+
+  <!-- Categories -->
+  <section id="categories" style="padding-top:34px">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div><span class="kicker">Browse by category</span>
+        <h2>Every corner of the IT industry, <span class="serif">beautifully organised.</span></h2></div>
+        <p>Eight categories covering the full IT industry — from software and web to AI, security and design.</p>
+      </div>
+      <div class="cat-grid" id="catGrid"></div>
+    </div>
+  </section>
+
+  <!-- Latest jobs -->
+  <section id="latest">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div><span class="kicker">Latest jobs</span>
+        <h2>Fresh from the portals, <span class="serif">ready to apply.</span></h2></div>
+        <div class="carousel-nav">
+          <button class="car-btn" id="carPrev" aria-label="Previous jobs"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="20" y1="12" x2="4" y2="12"/><polyline points="11 5 4 12 11 19"/></svg></button>
+          <button class="car-btn" id="carNext" aria-label="Next jobs"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="12" x2="20" y2="12"/><polyline points="13 5 20 12 13 19"/></svg></button>
+        </div>
+      </div>
+      <div class="filters reveal in" id="filters" role="tablist" aria-label="Filter latest jobs">
+        <button class="chip active" data-cat="">All jobs</button>
+        <button class="chip" data-cat="__internships">Internships</button>
+        <button class="chip" data-cat="__remote">Remote jobs</button>
+        <button class="chip" data-cat="__fresher">Fresher jobs</button>
+      </div>
+      <div class="track" id="productTrack" style="margin-top:20px"></div>
+      <p style="font-size:12.5px;color:var(--muted)">Listings update as new jobs are collected.</p>
+    </div>
+  </section>
+
+  <!-- For job seekers -->
+  <section id="solutions">
+    <div class="wrap">
+      <div class="solutions reveal">
+        <div class="solutions-copy">
+          <span class="kicker" style="color:#9DBFA9">For job seekers</span>
+          <h2>Everything your search needs. <span class="serif">In one place.</span></h2>
+          <p>Browse live jobs and save the ones you like — all in one place, free to use.</p>
+          <ul class="solutions-list">
+            <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Save jobs you like and compare them later</li>
+            <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Deadlines highlighted so nothing slips past</li>
+          </ul>
+          <div><a class="btn btn-white" id="solutionsBtn" href="#/search">Start your search</a></div>
+        </div>
+        <div class="solutions-media">
+          <div class="sol-art" aria-hidden="true"></div>
+          <div class="sol-stat"><b id="solStatNum">—</b><span>live IT jobs across Nepal</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Top hiring companies -->
+  <div class="brands reveal" id="brands">
+    <div class="wrap">
+      <p>Companies hiring right now</p>
+    </div>
+    <div class="brand-marquee" id="brandMarquee" tabindex="0" role="region" aria-label="Top hiring companies — scrolls automatically, drag or use arrow keys to move it">
+      <div class="brand-track" id="brandTrack"></div>
+    </div>
+    <div class="wrap"><div class="brand-hint">Drag to explore companies</div></div>
+  </div>
+
+  <!-- Why use this finder -->
+  <section id="why">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div><span class="kicker">Why use this finder</span>
+        <h2>Your search, down to <span class="serif">the last detail.</span></h2></div>
+        <p>We built this finder around one idea: finding an IT job should feel as straightforward as the work itself.</p>
+      </div>
+      <div class="why-grid">
+        <div class="why-item reveal">
+          <span class="why-num">— 01</span>
+          <svg class="why-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><polyline points="9 11.5 11 13.5 15 9.5"/></svg>
+          <h3>Live data, not stale lists</h3><p>Listings are collected from live portals, so what you see is actually open.</p>
+        </div>
+        <div class="why-item reveal d1">
+          <span class="why-num">— 02</span>
+          <svg class="why-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></svg>
+          <h3>Deadlines in plain sight</h3><p>Closing dates are shown on every card, so you know what to apply for first.</p>
+        </div>
+        <div class="why-item reveal d2">
+          <span class="why-num">— 03</span>
+          <svg class="why-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="5" width="14" height="12" rx="1"/><path d="M15 9h4l4 4v4h-8z"/><circle cx="6" cy="19" r="1.8"/><circle cx="18" cy="19" r="1.8"/></svg>
+          <h3>Free, with no account</h3><p>No sign-up, no fees — search and save without creating an account.</p>
+        </div>
+        <div class="why-item reveal d3">
+          <span class="why-num">— 04</span>
+          <svg class="why-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 21l1.9-5.6A8.5 8.5 0 1 1 21 11.5z"/></svg>
+          <h3>Straight to the source</h3><p>Every apply button takes you to the original listing — no middleman, no dead links.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Closing soon -->
+  <section id="featured">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div><span class="kicker">Closing soon</span>
+        <h2>Closing soonest, <span class="serif">apply first.</span></h2></div>
+        <p>These listings close soonest — get your application in first.</p>
+      </div>
+      <div class="feat-grid" id="featGrid"></div>
+    </div>
+  </section>
+
+  <!-- Testimonial -->
+  <section>
+    <div class="wrap">
+      <figure class="testi reveal">
+        <img class="avatar" src="/images/avatar-portrait.jpg" alt="Job seeker" style="background:linear-gradient(135deg,#EAF1EC,#B9D6C2)">
+        <div>
+          <blockquote>“Search live IT jobs and save the ones you like — <span class="serif">all in one place.</span>”</blockquote>
+          <figcaption><b>How it works</b> · Browse, save, apply</figcaption>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Newsletter -->
+  <section id="newsletter">
+    <div class="wrap">
+      <div class="newsletter reveal">
+        <h2>Find your next role. <span class="serif">Start today.</span></h2>
+        <p>Type a role, skill, or company and jump straight to the results.</p>
+        <form class="news-form" id="newsForm" novalidate>
+          <input type="text" id="newsEmail" placeholder="e.g. Frontend Developer" autocomplete="off" aria-label="Search jobs" />
+          <button class="btn btn-white" type="submit">Search jobs</button>
+        </form>
+        <div class="news-msg" id="newsMsg" role="status"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+  <!-- Job Listings view -->
+  <div id="view-search" class="view" hidden>
+    <div class="wrap">
+      <div class="sec-head">
+        <div><span class="kicker">Search job</span>
+        <h2>Find your <span class="serif">role.</span></h2></div>
+        <p>Browse live IT jobs and internships — narrow them down with the filters below.</p>
+      </div>
+      <div class="filter-panel">
+        <div class="fp-row" id="svSelects">
+          <div class="f-field"><span class="f-label">Category</span><select class="f-select" id="svCategory" aria-label="Category"></select></div>
+          <div class="f-field"><span class="f-label">Location</span><select class="f-select" id="svLocation" aria-label="Location"></select></div>
+          <div class="f-field"><span class="f-label">Sort by</span><select class="f-select" id="svSort" aria-label="Sort by">
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="deadline">Deadline approaching</option>
+          </select></div>
+        </div>
+        <div class="fp-row">
+          <div class="fp-toggle">
+            <button type="button" class="switch on" id="svNepali" role="switch" aria-checked="true" aria-label="Nepali companies only"><span class="knob"></span></button>
+            <span>Nepali companies only<small>Jobs from Nepali portals</small></span>
+          </div>
+          <span class="fp-count" id="svCount" aria-live="polite"></span>
+          <button type="button" class="chip" id="svClear">Reset filter</button>
+        </div>
+      </div>
+      <div id="svChips" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px"></div>
+      <div id="svError"></div>
+      <div class="results-grid" id="svGrid"></div>
+      <div class="pager" id="svPager"></div>
+    </div>
+  </div>
+
+  <!-- Job details view -->
+  <div id="view-job" class="view" hidden>
+    <div class="wrap">
+      <a class="back-link" href="#/search">← Back to search</a>
+      <div id="jdError"></div>
+      <div class="jd-grid" id="jdWrap" hidden>
+        <article class="jd-card">
+          <h1 id="jdTitle"></h1>
+          <p class="jd-company" id="jdCompany"></p>
+          <div class="jd-badges" id="jdBadges"></div>
+          <dl class="jd-meta" id="jdMeta"></dl>
+          <div class="jd-sec" id="jdSkillsWrap" hidden><h2>Skills required</h2><div class="sk-chips" id="jdSkills"></div></div>
+          <div class="jd-sec"><h2>Description</h2><div id="jdDesc" class="jd-desc"></div></div>
+          <div class="jd-sec" id="jdReqWrap" hidden><h2>Requirements</h2><div id="jdReq" class="jd-desc"></div></div>
+        </article>
+        <aside class="jd-side">
+          <div class="jd-card jd-actions">
+            <a class="btn btn-dark" id="jdApply" href="#" target="_blank" rel="noreferrer">Apply on Original Website</a>
+            <button class="btn btn-outline" id="jdSave" type="button">Save job</button>
+            <div style="display:flex;gap:10px">
+              <button class="btn btn-outline" id="jdCopy" type="button" style="flex:1">Copy link</button>
+              <button class="btn btn-outline" id="jdShare" type="button" style="flex:1">Share</button>
+            </div>
+            <p style="font-size:12.5px;color:var(--muted);line-height:1.55">Always apply on the original website — this site lists jobs only and never takes applications.</p>
+          </div>
+          <div class="jd-card jd-about">
+            <h2 style="font-size:15px;font-weight:800">About this posting</h2>
+            <dl id="jdAbout"></dl>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- Saved jobs view -->
+  <div id="view-saved" class="view" hidden>
+    <div class="wrap">
+      <div class="sec-head">
+        <div><span class="kicker">Your collection</span>
+        <h2>Saved <span class="serif">jobs.</span></h2></div>
+        <p>Jobs you bookmarked. Removing one here only removes the bookmark — the listing stays in the database.</p>
+      </div>
+      <div class="filter-panel" style="padding:16px 20px">
+        <div class="fp-row" style="margin-bottom:0">
+          <input class="fp-search" id="savedQ" type="text" placeholder="Search saved jobs…" aria-label="Search saved jobs" />
+          <div class="f-field" style="min-width:200px;flex:0 1 240px"><span class="f-label">Category</span><select class="f-select" id="savedCat" aria-label="Category"></select></div>
+          <span class="fp-count" id="savedCount" aria-live="polite"></span>
+        </div>
+      </div>
+      <div id="savedError"></div>
+      <div class="results-grid" id="savedGrid"></div>
+    </div>
+  </div>
+
+
+<!-- Footer -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="foot-logo">Nepal IT Job Finder<i></i></div>
+        <p class="tag">Live IT jobs and internships across Nepal — collected daily, organised by category, and linked straight to the original listing.</p>
+        <div class="socials">
+          <a href="#" aria-label="Nepal IT Job Finder on Instagram" data-demo-link><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.6" cy="6.4" r="1.1" fill="currentColor" stroke="none"/></svg></a>
+          <a href="#" aria-label="Nepal IT Job Finder on X" data-demo-link><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-6.8 7.8L23.3 22h-6.3l-4.9-6.4L6.4 22H3.3l7.3-8.3L1 2h6.5l4.4 5.9L18.9 2zm-1.1 18h1.7L7.6 3.9H5.8L17.8 20z"/></svg></a>
+          <a href="#" aria-label="Nepal IT Job Finder on LinkedIn" data-demo-link><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.1c.5-1 1.8-2 3.7-2 4 0 4.7 2.6 4.7 6V21h-4v-5.5c0-1.3 0-3-1.9-3s-2.2 1.4-2.2 2.9V21H9z"/></svg></a>
+          <a href="#" aria-label="Nepal IT Job Finder on YouTube" data-demo-link><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor" stroke="none"/></svg></a>
+        </div>
+      </div>
+      <div><h4>Browse</h4><ul id="footCats"></ul></div>
+      <div><h4>Explore</h4><ul><li><a href="#/saved">Saved jobs</a></li><li><a href="#/search">Search job</a></li><li><a href="#/">Home</a></li></ul></div>
+      <div><h4>Popular</h4><ul><li><a href="#/search?job_type=internship">Internships</a></li><li><a href="#/search?work_arrangement=Remote">Remote jobs</a></li><li><a href="#/search?sort=deadline">Closing soon</a></li><li><a href="#/search?experience_level=Fresher">Fresher jobs</a></li><li><a href="#/search">All jobs</a></li></ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Nepal IT Job Finder.</span>
+      <span>Listings link to the original websites — applications are never taken here.</span>
+    </div>
+  </div>
+</footer>
+
+<!-- Scrim -->
+<div class="scrim" id="scrim"></div>
+
+
+<!-- Mobile nav drawer -->
+<aside class="drawer left" id="mobileDrawer" aria-label="Menu">
+  <div class="drawer-head"><span class="logo" style="font-size:24px">Nepal IT Job Finder<span class="dot"></span></span>
+    <button class="close-btn" data-close aria-label="Close menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg></button></div>
+  <nav class="mnav" id="mobileNav"></nav>
+  <div class="mnav-foot">Live IT jobs across Nepal.<br/>Free to use · No account needed</div>
+</aside>
+
+<!-- Search overlay -->
+<div class="search-overlay" id="searchOverlay" role="dialog" aria-label="Search">
+  <div class="search-in">
+    <div class="search-top"><button class="close-btn" id="searchClose" aria-label="Close search"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg></button></div>
+    <div class="search-box">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+      <input id="searchInput" type="text" placeholder="Search jobs by title, skill or company…" autocomplete="off" />
+    </div>
+    <div class="search-chips"><span>Popular:</span>
+      <button class="chip" data-q="developer">Developer</button>
+      <button class="chip" data-q="python">Python</button>
+      <button class="chip" data-q="designer">Designer</button>
+      <button class="chip" data-q="intern">Intern</button>
+      <button class="chip" data-q="react">React</button>
+    </div>
+    <div class="search-results" id="searchResults"></div>
+  </div>
+</div>
+
+<!-- Quick view modal -->
+<div class="modal" id="quickModal" role="dialog" aria-label="Job quick view">
+  <div class="scrim2" data-close-modal></div>
+  <div class="modal-card">
+    <button class="close-btn modal-close" data-close-modal aria-label="Close quick view"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg></button>
+    <div class="modal-media"><div class="qm-art" id="qmArt" aria-hidden="true"></div></div>
+    <div class="modal-body">
+      <span class="p-brand" id="qmBrand"></span>
+      <h3 id="qmName"></h3>
+      <div class="p-rating"><span class="stars" id="qmStars"></span><span id="qmRating"></span></div>
+      <div class="modal-price" id="qmPrice"></div>
+      <div class="modal-desc" id="qmDesc"></div>
+      <div class="p-stock" id="qmStock"></div>
+      <div class="modal-meta">
+        <div><span>Category</span><b id="qmCat"></b></div>
+        <div><span>Job type</span><b id="qmType"></b></div>
+        <div><span>Deadline</span><b id="qmDeadline"></b></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-dark" id="qmApply" type="button">Apply on Original Website</button>
+        <button class="btn btn-outline" id="qmSave" type="button">Save job</button>
+        <button class="btn btn-outline" id="qmView" type="button">View details</button>
+      </div>
+      <div class="sample-note">This site lists jobs only. Applications are always made on the original listing.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Coming soon: user accounts do not exist yet -->
+<div class="modal" id="soonModal" role="dialog" aria-label="Coming soon">
+  <div class="scrim2" data-close-soon></div>
+  <div class="modal-card simple">
+    <button class="close-btn modal-close" data-close-soon aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg></button>
+    <div class="modal-body">
+      <h3>Coming soon</h3>
+      <p class="modal-desc">This feature is coming soon! User accounts and sign-in options are not available yet. For now, you can enjoy our service completely free without signing up or logging in.</p>
+      <div class="modal-actions">
+        <button class="btn btn-dark" data-close-soon type="button">Got it</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+
+/* ================= Nepal IT Job Finder — Medora design, live job API ================= */
+/* Medora's look, CSS and interaction patterns, kept. The demo shop data is gone:
+   every job, count and list on this page comes from the Django API (/api). */
+
+var API = "/api";
+var PAGE_SIZE = 12;
+
+/* ---------- helpers ---------- */
+function byId(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+/* Description formatting: the stored text is plain, but the original
+   listing had headers and bullet lists. Rebuild that structure so the
+   page reads like the original: bold header on its own line, points
+   below it. Newer listings keep real line breaks and "- " bullets from
+   the scraper; older flat ones are split at known section headers. */
+var DESC_LIST_SECTIONS = ["role responsibilities", "responsibilities", "requirements", "qualifications", "must-have", "must have", "preferred", "nice to have", "nice-to-have", "benefits", "perks", "what we offer", "what you'll do", "what you will do", "key responsibilities", "roles & rules", "roles and rules"];
+/* Strong headers only ever appear as section titles, so they are matched
+   anywhere in flat text. Weak ones are ordinary words, so they only count
+   at the start of a sentence. */
+var DESC_STRONG = ["about the job", "about us", "about the company", "about the role", "job description", "role responsibilities", "responsibilities", "what you'll do", "what you will do", "what we are looking for", "qualifications", "requirements", "must-have", "must have", "preferred", "nice to have", "nice-to-have", "benefits", "perks", "what we offer", "how to apply", "application process", "roles & rules", "roles and rules", "automation with n8n", "your responsibilities", "key responsibilities", "who you are", "about you", "resources & support", "resources and support", "what you get", "about the team", "why join us"];
+var DESC_WEAK = ["overview", "background", "the opportunity", "working hours", "compensation", "salary", "location", "the team", "join us", "show:"];
+var DESC_HEADER_WORDS = /^(about|role|responsib|requirement|qualification|benefit|how to|what |the role|your |key |preferred|nice to|must-?have|show|application|automation|overview|background|compensation|salary|location|perks|skills|experience|who you|about you|the team|the opportunity|working hours|resources|what we|join us|why |note)/i;
+function isDescHeader(line){
+  var t = String(line || "").trim();
+  if (!t || t.length > 70 || t.indexOf("- ") === 0) return false;
+  if (/[.!?]$/.test(t)) return false;
+  if (t.indexOf(":") !== -1 && !/:$/.test(t)) return false;
+  if (/:$/.test(t)) return true;
+  if (DESC_HEADER_WORDS.test(t)) return true;
+  if (t.length <= 45 && t.split(/\s+/).length <= 6) return true;
+  return false;
+}
+function splitDescSentences(text){
+  var parts = String(text).split(/(?<=[.!?])\s+(?=[A-Z0-9\u201c\"(])/).map(function(s){ return s.trim(); }).filter(Boolean);
+  var out = [];
+  parts.forEach(function(s){
+    if (out.length && /(e\.g\.|i\.e\.)$/i.test(out[out.length - 1])) out[out.length - 1] += " " + s;
+    else out.push(s);
+  });
+  return out;
+}
+function descSectionHTML(head, body){
+  var h = head ? "<h3>" + esc(head.replace(/:$/, "").trim()) + "</h3>" : "";
+  var b = String(body || "").trim();
+  if (!b) return h;
+  var isList = head && DESC_LIST_SECTIONS.some(function(k){ return head.toLowerCase().indexOf(k) !== -1; });
+  if (isList){
+    var items = splitDescSentences(b);
+    if (items.length >= 2 && items.every(function(s){ return s.length >= 15 && s.length <= 220; })){
+      return h + "<ul>" + items.map(function(s){ return "<li>" + esc(s) + "</li>"; }).join("") + "</ul>";
+    }
+  }
+  return h + "<p>" + esc(b) + "</p>";
+}
+function formatDescLines(lines){
+  var html = "", para = [], list = null;
+  function flushPara(){ if (para.length){ html += "<p>" + para.join(" ") + "</p>"; para = []; } }
+  function flushList(){ if (list){ html += "<ul>" + list.map(function(it){ return "<li>" + it + "</li>"; }).join("") + "</ul>"; list = null; } }
+  function isKnownHeader(t){ var v = t.replace(/:$/, "").trim().toLowerCase(); return DESC_STRONG.indexOf(v) !== -1 || DESC_WEAK.indexOf(v) !== -1 || DESC_WEAK.indexOf(v + ":") !== -1; }
+  lines.forEach(function(rawLine, idx){
+    var line = rawLine.trim();
+    if (!line){ flushPara(); flushList(); return; }
+    if (line.indexOf("- ") === 0){ flushPara(); if (!list) list = []; var item = esc(line.slice(2).trim());
+      /* a label item ("admin:") belongs with the item after it, not alone */
+      if (list.length && /:$/.test(list[list.length - 1]) && !/:$/.test(item)) list[list.length - 1] += " " + item;
+      else list.push(item);
+      return; }
+    if (isDescHeader(line)){
+      var next = "";
+      for (var j = idx + 1; j < lines.length; j++){ if (lines[j].trim()){ next = lines[j].trim(); break; } }
+      /* a colon-ending lead-in right before a list ("Have two roles:")
+         reads better as a plain line, unless it is a known section title */
+      if (/:$/.test(line) && next.indexOf("- ") === 0 && !isKnownHeader(line)){
+        flushPara(); flushList();
+        html += "<p>" + esc(line) + "</p>";
+        return;
+      }
+      flushPara(); flushList(); html += "<h3>" + esc(line.replace(/:$/, "")) + "</h3>"; return;
+    }
+    flushList();
+    para.push(esc(line));
+  });
+  flushPara(); flushList();
+  return html;
+}
+function formatDescFlat(raw){
+  var sortLong = function(a, b){ return b.length - a.length; };
+  var escRe = function(h){ return h.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); };
+  var strongPat = DESC_STRONG.slice().sort(sortLong).map(escRe).join("|");
+  var weakPat = DESC_WEAK.slice().sort(sortLong).map(escRe).join("|");
+  var reWeak = new RegExp("(^|[.!?][\u201d\"')\\]]?\\s+)(" + weakPat + ")(?=[\\s.,;:!?]|$)", "gi");
+  var reStrong = new RegExp("(?<!your |the |our |their |relevant |strong |required |a |an |no |any )\\b(" + strongPat + ")(?=[\\s.,;:!?]|$)", "gi");
+  var marked = raw.replace(reWeak, function(all, sep, head){ return sep + "\u0001" + head + "\u0002"; });
+  marked = marked.replace(reStrong, function(head){ return "\u0001" + head + "\u0002"; });
+  var html = "";
+  marked.split("\u0001").forEach(function(chunk){
+    if (!chunk) return;
+    var head = null, body = chunk;
+    var cut = chunk.indexOf("\u0002");
+    if (cut !== -1){ head = chunk.slice(0, cut); body = chunk.slice(cut + 1); }
+    html += descSectionHTML(head, body);
+  });
+  return html;
+}
+function formatDescription(text){
+  var raw = String(text || "").replace(/\r\n?/g, "\n").trim();
+  if (!raw) return "";
+  if (raw.indexOf("\n") !== -1) return formatDescLines(raw.split("\n"));
+  return formatDescFlat(raw);
+}
+function fmtDate(v){ if(!v) return "—"; var d = new Date(v); if (isNaN(d.getTime())) return String(v); return d.toLocaleDateString(undefined, {year:"numeric", month:"short", day:"numeric"}); }
+function skillList(job){ var raw = job && job.required_skills; if(!raw) return []; if(Array.isArray(raw)) return raw.filter(Boolean).map(String); return String(raw).split(",").map(function(s){ return s.trim(); }).filter(Boolean); }
+function salaryText(job){ var min = job.salary_min, max = job.salary_max, cur = job.salary_currency || ""; var f = function(v){ return Number(v).toLocaleString(undefined, {maximumFractionDigits: 0}); }; if (min == null && max == null) return null; if (min != null && max != null) return (cur ? cur + " " : "") + f(min) + " – " + f(max); if (min != null) return "From " + (cur ? cur + " " : "") + f(min); return "Up to " + (cur ? cur + " " : "") + f(max); }
+function daysToDeadline(job){ if(!job.deadline) return null; var d = new Date(job.deadline + "T23:59:59"); return Math.ceil((d - new Date()) / 86400000); }
+function deadlineText(job){ var n = daysToDeadline(job); if (n == null) return "No deadline stated"; if (n < 0) return "Deadline passed"; if (n === 0) return "Closes today"; if (n === 1) return "Closes tomorrow"; return "Closes in " + n + " days"; }
+function dateOf(job){ return job.posted_date || job.collected_at || ""; }
+function jobLoc(job){ var v = (job.original_location || job.location || "").trim(); return v || "Location not specified"; }
+function jobInitial(job){ var c = (job.job_category || "IT").trim(); return c.charAt(0).toUpperCase(); }
+function artVariant(str){ var h = 0; str = String(str || ""); for (var i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) % 997; return h % 4; }
+
+/* ---------- category photos (local /images/, one per category) ----------
+   Job cards, quick view, search rows, drawer rows and the hero featured
+   thumb all reuse these. The green tint keeps the Medora vibe; the old
+   gradient stays as the last layer, so a missing photo still shows colour. */
+var CATEGORY_IMAGES = {
+  "Software Development": "/images/category-software.jpg",
+  "Web Development": "/images/category-web.jpg",
+  "Mobile App Development": "/images/category-mobile.jpg",
+  "AI & Data": "/images/category-ai.jpg",
+  "QA & Testing": "/images/category-qa.jpg",
+  "DevOps & Cloud": "/images/category-devops.jpg",
+  "Cybersecurity & Networking": "/images/category-security.jpg",
+  "UI/UX & Graphic Design": "/images/category-design.jpg",
+  "Other IT Roles": "/images/category-other.jpg"
+};
+function catImage(cat){ return CATEGORY_IMAGES[cat] || CATEGORY_IMAGES["Other IT Roles"]; }
+function artBg(cat){
+  return "linear-gradient(140deg,rgba(41,75,59,.16),rgba(41,75,59,.34)),url(" + catImage(cat) + "),linear-gradient(140deg,#EAF1EC,#B9D6C2 55%,#527D68)";
+}
+function artStyle(cat){ return ' style="background-image:' + artBg(cat) + ';background-size:cover;background-position:center"'; }
+function setArt(el, cat){ if(!el) return; el.innerHTML = ""; el.style.backgroundImage = artBg(cat); el.style.backgroundSize = "cover"; el.style.backgroundPosition = "center"; }
+
+function apiGet(path, params){
+  var qs = params ? "?" + new URLSearchParams(params).toString() : "";
+  return fetch(API + path + qs).then(function(r){ if (!r.ok) throw new Error("Request failed (" + r.status + ")"); return r.json(); });
+}
+function apiSend(method, path, body){
+  return fetch(API + path, {method: method, headers: {"Content-Type": "application/json"}, body: body ? JSON.stringify(body) : undefined}).then(function(r){
+    if (!r.ok) return r.json().catch(function(){ return {}; }).then(function(d){ throw new Error((d && (d.detail || (d.job_id && d.job_id[0]))) || ("Request failed (" + r.status + ")")); });
+    if (r.status === 204) return null;
+    return r.json();
+  });
+}
+function apiPost(path, body){ return apiSend("POST", path, body); }
+function apiPatch(path, body){ return apiSend("PATCH", path, body); }
+function apiDelete(path){ return apiSend("DELETE", path, null); }
+
+/* ---------- state (all from the API — nothing hardcoded) ---------- */
+var metaCache = null, sourcesCache = null, statsCache = null;
+var savedMap = new Map();       /* job id -> bookmark id */
+var homeFilter = "all";
+
+function getMeta(){ if (metaCache) return Promise.resolve(metaCache); return apiGet("/meta/").then(function(m){ metaCache = m; return m; }); }
+function getSources(){ if (sourcesCache) return Promise.resolve(sourcesCache); return apiGet("/sources/", {page_size: 100}).then(function(d){ sourcesCache = d.results || []; return sourcesCache; }); }
+function getStats(){ if (statsCache) return Promise.resolve(statsCache); return apiGet("/dashboard/statistics/").then(function(s){ statsCache = s; return s; }); }
+/* Nepali portal names — derived from the API (Source.is_nepali / /api/meta/),
+   never a hardcoded list. Source names are used for filtering only. */
+function nepaliNames(){
+  return Promise.all([getMeta(), getSources()]).then(function(res){
+    var meta = res[0], src = res[1];
+    var names = new Set(meta.nepali_sources || []);
+    return src.filter(function(s){ return s.is_nepali === true || names.has(s.source_name); }).map(function(s){ return s.source_name; });
+  });
+}
+function refreshSaved(){
+  return apiGet("/bookmarks/", {page_size: 100}).then(function(d){
+    savedMap = new Map();
+    (d.results || []).forEach(function(r){ if (r.job) savedMap.set(r.job.id, r.id); });
+    updateBadges();
+    return savedMap;
+  }).catch(function(){ savedMap = new Map(); updateBadges(); });
+}
+function updateBadges(){
+  var w = byId("wishCount");
+  if (w){ w.textContent = savedMap.size; w.classList.toggle("show", savedMap.size > 0); }
+}
+function isSaved(job){ return savedMap.has(job.id); }
+/* Update every save button for one job in place — no full re-render,
+   so the row never reloads. The heart turns red and pops. */
+function syncSaveButtons(job){
+  var saved = isSaved(job);
+  document.querySelectorAll('[data-save="' + job.id + '"]').forEach(function(el){
+    if (el.classList.contains("wish-btn")){
+      el.classList.toggle("active", saved);
+      el.setAttribute("aria-label", saved ? "Remove bookmark" : "Save this job");
+      var svg = el.querySelector("svg");
+      if (svg){ svg.setAttribute("fill", saved ? "#c2452d" : "none"); svg.setAttribute("stroke", saved ? "#c2452d" : "currentColor"); }
+    } else if (el.classList.contains("add-btn")){
+      el.classList.toggle("added", saved);
+      if (el.firstChild) el.firstChild.textContent = saved ? "Saved ✓" : "Save";
+    }
+  });
+}
+function toggleSave(job){
+  var existing = savedMap.get(job.id);
+  if (existing){
+    return apiDelete("/bookmarks/" + existing + "/").then(function(){
+      savedMap.delete(job.id); updateBadges();
+      toast("Removed from saved jobs");
+      syncSaveButtons(job);
+      if (currentRoute.name === "saved") rerenderCurrent();
+    });
+  }
+  return apiPost("/bookmarks/", {job_id: job.id}).then(function(row){
+    savedMap.set(job.id, row.id); updateBadges();
+    toast("Saved — find it under Saved Jobs");
+    syncSaveButtons(job);
+  }).catch(function(err){
+    toast("Could not save that job. Try again.");
+    throw err;
+  });
+}
+
+/* ================= Toast (Medora) ================= */
+var toastTimer = null;
+function toast(msg){
+  var t = byId("toast");
+  t.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' + esc(msg);
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+}
+
+/* ================= Announcement ================= */
+(function(){
+  var items = ["Live IT jobs from Nepali portals and remote boards.", "Always apply on the original website — we never take applications.", "New listings collected every hour."];
+  var html = "";
+  for (var r = 0; r < 2; r++) for (var i = 0; i < items.length; i++) html += "<span>" + items[i] + " <i></i></span>";
+  byId("announceTrack").innerHTML = html;
+})();
+
+/* ================= Header scroll ================= */
+window.addEventListener("scroll", function(){
+  byId("header").classList.toggle("scrolled", window.scrollY > 8);
+}, {passive: true});
+
+/* ================= Mega menu — categories from /api/meta/ ================= */
+var megaEl = byId("megaMenu"), megaContent = byId("megaContent"), megaTimer = null, megaKey = null;
+function megaData(){
+  var cats = (metaCache && metaCache.categories) || [];
+  var cols = [], per = Math.ceil(cats.length / 3) || 1;
+  var heads = ["Browse by category", "More categories", "All roles"];
+  for (var c = 0; c < 3; c++){
+    var slice = cats.slice(c * per, (c + 1) * per);
+    if (!slice.length) continue;
+    cols.push({h: heads[c], links: slice.map(function(name){ return [name, "Live " + name.toLowerCase() + " roles"]; })});
+  }
+  return {cols: cols, feat: "Browse all jobs", featSub: (statsCache ? statsCache.total_jobs : "—") + " live IT jobs right now"};
+}
+function renderMega(key){
+  if (key !== "categories") return;
+  var m = megaData();
+  var html = "";
+  m.cols.forEach(function(col){
+    html += '<div><h4>' + esc(col.h) + '</h4><ul>';
+    col.links.forEach(function(l){ html += '<li><a href="#/search?category=' + encodeURIComponent(l[0]) + '" data-mega-link>' + esc(l[0]) + '<span>' + esc(l[1]) + '</span></a></li>'; });
+    html += '</ul></div>';
+  });
+  html += '<div class="mega-art" data-mega-shop="categories"><img src="/images/hero-office.jpg" alt=""><div><b>' + esc(m.feat) + '</b><span class="sub">' + esc(m.featSub) + '</span></div></div>';
+  html += '<div class="mega-note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>Categories come from the live catalogue — new ones appear here automatically.</span></div>';
+  megaContent.innerHTML = html;
+  megaContent.querySelectorAll("[data-mega-link]").forEach(function(a){
+    a.addEventListener("click", function(){ closeMega(); });
+  });
+  var feat = megaContent.querySelector("[data-mega-shop]");
+  if (feat) feat.addEventListener("click", function(){ closeMega(); location.hash = "#/search"; });
+}
+function openMega(key){
+  clearTimeout(megaTimer);
+  if (megaKey !== key) renderMega(key);
+  megaKey = key;
+  megaEl.classList.add("open");
+  document.querySelectorAll(".nav-link").forEach(function(b){ b.classList.toggle("active", b.getAttribute("data-mega") === key); });
+  document.querySelectorAll(".nav-link[data-mega]").forEach(function(b){ b.setAttribute("aria-expanded", b.getAttribute("data-mega") === key ? "true" : "false"); });
+}
+function closeMega(){
+  megaEl.classList.remove("open"); megaKey = null;
+  document.querySelectorAll(".nav-link").forEach(function(b){ b.classList.remove("active"); });
+  document.querySelectorAll(".nav-link[data-mega]").forEach(function(b){ b.setAttribute("aria-expanded", "false"); });
+}
+document.querySelectorAll(".nav-link[data-mega]").forEach(function(btn){
+  var key = btn.getAttribute("data-mega");
+  btn.addEventListener("mouseenter", function(){ openMega(key); });
+  btn.addEventListener("mouseleave", function(){ megaTimer = setTimeout(closeMega, 180); });
+  btn.addEventListener("click", function(){ megaEl.classList.contains("open") && megaKey === key ? closeMega() : openMega(key); });
+});
+megaEl.addEventListener("mouseenter", function(){ clearTimeout(megaTimer); });
+megaEl.addEventListener("mouseleave", function(){ megaTimer = setTimeout(closeMega, 180); });
+
+/* ================= Drawers (Medora) ================= */
+function openDrawer(el){ closeAllDrawers(true); el.classList.add("open"); byId("scrim").classList.add("show"); document.body.style.overflow = "hidden"; }
+function closeAllDrawers(keepScrim){
+  document.querySelectorAll(".drawer").forEach(function(d){ d.classList.remove("open"); });
+  if (!keepScrim) { byId("scrim").classList.remove("show"); document.body.style.overflow = ""; }
+}
+byId("burgerBtn").addEventListener("click", function(){ openDrawer(byId("mobileDrawer")); });
+byId("scrim").addEventListener("click", function(){ closeAllDrawers(); });
+document.querySelectorAll("[data-close]").forEach(function(b){ b.addEventListener("click", function(){ closeAllDrawers(); }); });
+byId("wishBtn").addEventListener("click", function(){ location.hash = "#/saved"; });
+/* Header: person icon — no accounts yet, show the coming-soon note. */
+byId("accountBtn").addEventListener("click", function(){ byId("soonModal").classList.add("open"); document.body.style.overflow = "hidden"; });
+/* Header: bag icon — goes to Saved Jobs, same as the heart button. */
+byId("cartBtn").addEventListener("click", function(){ location.hash = "#/saved"; });
+function closeSoon(){ byId("soonModal").classList.remove("open"); if (!document.querySelector(".drawer.open") && !byId("quickModal").classList.contains("open")) document.body.style.overflow = ""; }
+document.querySelectorAll("[data-close-soon]").forEach(function(b){ b.addEventListener("click", closeSoon); });
+byId("solutionsBtn").addEventListener("click", function(){ location.hash = "#/search"; });
+
+/* ================= Mobile nav (built from /api/meta/) ================= */
+function buildMobileNav(){
+  var cats = (metaCache && metaCache.categories) || [];
+  var html = "";
+  html += '<a class="mlink" href="#/" data-mnav-go>Home</a>';
+  html += '<a class="mlink" href="#/search" data-mnav-go>Search job</a>';
+  html += '<a class="mlink" href="#" data-mnav="categories">Categories' +
+    '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></a>' +
+    '<div class="sub" id="msub-categories">' +
+    cats.map(function(c){ return '<a href="#/search?category=' + encodeURIComponent(c) + '" data-msub="categories">' + esc(c) + '</a>'; }).join("") +
+    '</div>';
+  html += '<a class="mlink" href="#/saved" data-mnav-go>Saved Jobs</a>';
+  byId("mobileNav").innerHTML = html;
+  byId("mobileNav").querySelectorAll("[data-mnav]").forEach(function(a){
+    a.addEventListener("click", function(e){
+      e.preventDefault();
+      var sub = byId("msub-" + a.getAttribute("data-mnav"));
+      var wasOpen = sub.classList.contains("open");
+      byId("mobileNav").querySelectorAll(".sub").forEach(function(s){ s.classList.remove("open"); });
+      if (!wasOpen) sub.classList.add("open");
+    });
+  });
+  byId("mobileNav").querySelectorAll("[data-msub]").forEach(function(a){
+    a.addEventListener("click", function(){ closeAllDrawers(); });
+  });
+  byId("mobileNav").querySelectorAll("[data-mnav-go]").forEach(function(a){
+    a.addEventListener("click", function(){ closeAllDrawers(); });
+  });
+}
+
+/* ================= Reveal on scroll (Medora) ================= */
+if ("IntersectionObserver" in window) {
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){ if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } });
+  }, {threshold: 0.05, rootMargin: "0px 0px 500px 0px"});
+  document.querySelectorAll(".reveal").forEach(function(el){ io.observe(el); });
+} else {
+  document.querySelectorAll(".reveal").forEach(function(el){ el.classList.add("in"); });
+}
+setTimeout(function(){ document.querySelectorAll(".reveal").forEach(function(el){ el.classList.add("in"); }); }, 1500);
+
+/* ================= Job cards (Medora .p-card, job content) ================= */
+function jobCardHTML(job){
+  var saved = isSaved(job);
+  var n = daysToDeadline(job);
+  var badge = (n != null && n >= 0 && n <= 7)
+    ? '<span class="p-badge">Closing soon</span>'
+    : '<span class="p-badge alt">' + esc((job.job_type || "not specified").replace(/^\w/, function(c){ return c.toUpperCase(); })) + '</span>';
+  var sal = salaryText(job);
+  var stockCls = (n != null && n >= 0 && n <= 7) ? " low" : "";
+  var footLeft = sal
+    ? '<span class="p-price">' + esc(sal) + '</span>'
+    : (job.work_arrangement && job.work_arrangement !== "Unknown")
+      ? '<span class="p-price">' + esc(job.work_arrangement) + '</span>'
+      : '<button class="apply-btn" type="button">Apply</button>';
+  return '<article class="p-card" data-card="' + job.id + '">' +
+    '<div class="p-media">' +
+      '<div class="p-art v' + artVariant(job.job_category) + '"' + artStyle(job.job_category) + '></div>' +
+      badge +
+      '<span class="quick-hint">Quick view</span>' +
+    '</div>' +
+    '<button class="wish-btn' + (saved ? " active" : "") + '" data-save="' + job.id + '" aria-label="' + (saved ? "Remove bookmark" : "Save this job") + '">' +
+      '<svg width="19" height="19" viewBox="0 0 24 24" fill="' + (saved ? "#c2452d" : "none") + '" stroke="' + (saved ? "#c2452d" : "currentColor") + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 1 0-7.8 7.8l1 1L12 21.2l6.8-6.8 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>' +
+    '</button>' +
+    '<div class="p-body">' +
+      '<span class="p-brand">' + esc(job.company_name || "Company not stated") + '</span>' +
+      '<h3 class="p-name">' + esc(job.title) + '</h3>' +
+      '<div class="p-rating">' + esc(jobLoc(job)) + ' · Posted ' + esc(fmtDate(job.posted_date)) + '</div>' +
+      '<div class="p-stock' + stockCls + '"><i></i>' + esc(deadlineText(job)) + '</div>' +
+      '<div class="p-foot">' + footLeft +
+      '<button class="add-btn' + (saved ? " added" : "") + '" data-save="' + job.id + '">' + (saved ? "Saved ✓" : "Save") +
+      '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button></div>' +
+    '</div></article>';
+}
+function bindJobCards(scope, jobsById){
+  /* Whole card opens the quick view popup — except the Save / bookmark buttons. */
+  scope.querySelectorAll(".p-card").forEach(function(card){
+    card.addEventListener("click", function(e){
+      if (e.target.closest("[data-save]")) return;
+      openQuickView(parseInt(card.getAttribute("data-card"), 10), jobsById);
+    });
+  });
+  scope.querySelectorAll("[data-save]").forEach(function(el){
+    el.addEventListener("click", function(e){
+      e.stopPropagation();
+      var id = parseInt(el.getAttribute("data-save"), 10);
+      var job = jobsById && jobsById[id];
+      if (!job) { apiGet("/jobs/" + id + "/").then(function(j){ toggleSave(j); }).catch(function(){ toast("Could not save that job. Try again."); }); return; }
+      toggleSave(job);
+    });
+  });
+}
+function renderJobGrid(container, jobs){
+  container.innerHTML = jobs.map(jobCardHTML).join("");
+  var byIdMap = {};
+  jobs.forEach(function(j){ byIdMap[j.id] = j; });
+  bindJobCards(container, byIdMap);
+}
+function skeletonGrid(container, n){
+  var h = "";
+  for (var i = 0; i < (n || 4); i++) h += '<div class="skel"></div>';
+  container.innerHTML = h;
+}
+
+/* ================= Fetch helpers (Nepali toggle = per-source, like the old app) ================= */
+function sortJobsClient(jobs, sort){
+  var arr = jobs.slice();
+  if (sort === "oldest") arr.sort(function(a, b){ return dateOf(a) < dateOf(b) ? -1 : dateOf(a) > dateOf(b) ? 1 : a.id - b.id; });
+  else if (sort === "deadline") arr.sort(function(a, b){ var da = a.deadline || "9999", db = b.deadline || "9999"; return da < db ? -1 : da > db ? 1 : 0; });
+  else arr.sort(function(a, b){ return dateOf(a) > dateOf(b) ? -1 : dateOf(a) < dateOf(b) ? 1 : b.id - a.id; });
+  return arr;
+}
+/* Fetch every matching job (the list is a few hundred rows), following
+   pagination, so the Nepali toggle and the search can merge per-source
+   results exactly like the old app did. */
+function fetchAllMatching(baseParams, endpoint, maxPages){
+  var out = [];
+  var page = 1;
+  function next(){
+    if (page > (maxPages || 10)) return Promise.resolve(out);
+    var params = {};
+    Object.keys(baseParams || {}).forEach(function(k){ if (baseParams[k]) params[k] = baseParams[k]; });
+    params.page = page; params.page_size = 100;
+    return apiGet(endpoint || "/jobs/", params).then(function(d){
+      out.push.apply(out, d.results || []);
+      if (!d.next) return out;
+      page++;
+      return next();
+    });
+  }
+  return next();
+}
+function fetchJobsFiltered(filters, q, nepali, nepaliList){
+  var base = {};
+  ["category", "job_type", "experience_level", "work_arrangement", "location"].forEach(function(k){ if (filters[k]) base[k] = filters[k]; });
+  var endpoint = q ? "/jobs/search/" : "/jobs/";
+  if (q) base.q = q;
+  var sources = nepali ? nepaliList : [""];
+  var jobs = [];
+  var chain = Promise.resolve();
+  sources.forEach(function(name){
+    chain = chain.then(function(){
+      var p = {};
+      Object.keys(base).forEach(function(k){ p[k] = base[k]; });
+      if (name) p.source = name;
+      return fetchAllMatching(p, endpoint, q ? 5 : 10).then(function(list){ jobs.push.apply(jobs, list); });
+    });
+  });
+  return chain.then(function(){
+    var seen = new Set(), deduped = [];
+    jobs.forEach(function(j){ if (!seen.has(j.id)) { seen.add(j.id); deduped.push(j); } });
+    return sortJobsClient(deduped, filters.sort || "newest");
+  });
+}
+
+/* ================= Home: hero stats + hero card ================= */
+/* Count-up: a stat number rises slowly from 0 instead of appearing at once */
+function countUp(el, target, duration){
+  if (!el) return;
+  var n = parseInt(target, 10);
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (isNaN(n) || reduceMotion) { el.textContent = target; return; }
+  var start = null, dur = duration || 1800;
+  function step(ts){
+    if (start === null) start = ts;
+    var p = Math.min((ts - start) / dur, 1);
+    var eased = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.round(n * eased);
+    if (p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+function loadHero(){
+  Promise.all([getStats(), nepaliNames(), apiGet("/jobs/expiring/", {page_size: 1}), getSources()]).then(function(res){
+    var stats = res[0], names = res[1], exp = res[2], sources = res[3];
+    countUp(byId("hsTotal"), stats.total_jobs);
+    byId("solStatNum").textContent = stats.total_jobs;
+    countUp(byId("hsSources"), sources.length);
+    countUp(byId("hsClosing"), exp.count || 0);
+    var counts = names.map(function(n){ return apiGet("/jobs/", {source: n, page_size: 1}).then(function(d){ return d.count || 0; }).catch(function(){ return 0; }); });
+    return Promise.all(counts).then(function(ns){
+      var total = 0; ns.forEach(function(n){ total += n; });
+      countUp(byId("hsNepali"), total);
+    });
+  }).catch(function(){
+    ["hsTotal", "hsNepali", "hsClosing", "hsSources"].forEach(function(id){ var el = byId(id); if (el) el.textContent = "—"; });
+  });
+  apiGet("/jobs/expiring/", {page_size: 1}).then(function(d){
+    var job = (d.results || [])[0];
+    if (!job) { byId("hcTitle").textContent = "No closing jobs right now"; return; }
+    byId("hcTitle").textContent = job.title;
+    byId("hcMeta").textContent = (job.company_name || "") + " · " + deadlineText(job);
+    setArt(byId("hcArt"), job.job_category);
+    byId("heroCard").setAttribute("data-qv", job.id);
+    byId("heroCard").addEventListener("click", function(e){
+      if (e.target.closest("#hcSave")) return;
+      openQuickView(job.id, (function(m){ m[job.id] = job; return m; })({}));
+    });
+    byId("hcSave").addEventListener("click", function(e){ e.stopPropagation(); toggleSave(job); });
+  }).catch(function(){ byId("hcTitle").textContent = "Could not load the featured job"; });
+}
+
+/* ================= Home: categories ================= */
+function loadCategories(){
+  var grid = byId("catGrid");
+  getMeta().then(function(meta){
+    var cats = meta.categories || [];
+    var counts = cats.map(function(c){
+      return apiGet("/jobs/", {category: c, page_size: 1}).then(function(d){ return d.count || 0; }).catch(function(){ return 0; });
+    });
+    return Promise.all(counts).then(function(ns){
+      grid.innerHTML = cats.map(function(c, i){
+        return '<article class="cat-card" data-cat="' + esc(c) + '">' +
+          '<div class="cat-art v' + (i % 4) + '"' + artStyle(c) + '></div>' +
+          '<span class="cat-count">' + ns[i] + ' job' + (ns[i] === 1 ? "" : "s") + '</span>' +
+          '<div class="cat-info"><h3>' + esc(c) + '</h3><p>Browse live ' + esc(c.toLowerCase()) + ' roles in Nepal.</p>' +
+          '<span class="cat-link">Explore <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="12" x2="20" y2="12"/><polyline points="13 5 20 12 13 19"/></svg></span></div>' +
+        '</article>';
+      }).join("");
+      grid.querySelectorAll("[data-cat]").forEach(function(el){
+        el.addEventListener("click", function(){ location.hash = "#/search?category=" + encodeURIComponent(el.getAttribute("data-cat")); });
+      });
+    });
+  }).catch(function(){ grid.innerHTML = '<div class="view-empty"><b>Categories could not load</b>The backend may not be running. Please try again.</div>'; });
+}
+
+/* ================= Home: latest jobs track + filter chips ================= */
+function buildHomeChips(){
+  var box = byId("filters");
+  getMeta().then(function(meta){
+    var cats = meta.categories || [];
+    box.innerHTML = '<button class="chip' + (homeFilter === "all" ? " active" : "") + '" data-filter="all">All jobs</button>' +
+      cats.map(function(c){ return '<button class="chip' + (homeFilter === c ? " active" : "") + '" data-filter="' + esc(c) + '">' + esc(c) + '</button>'; }).join("");
+    box.querySelectorAll(".chip").forEach(function(chip){
+      chip.addEventListener("click", function(){ homeFilter = chip.getAttribute("data-filter"); buildHomeChips(); loadLatest(); });
+    });
+  });
+}
+function loadLatest(){
+  var track = byId("productTrack");
+  skeletonGrid(track, 4);
+  var params = {page_size: 12, sort: "newest"};
+  if (homeFilter !== "all") params.category = homeFilter;
+  apiGet("/jobs/", params).then(function(d){
+    var jobs = d.results || [];
+    if (!jobs.length) { track.innerHTML = '<div class="view-empty"><b>No jobs in this category yet</b>Try another category, or browse all jobs.</div>'; return; }
+    renderJobGrid(track, jobs);
+  }).catch(function(){
+    track.innerHTML = '<div class="view-empty"><b>Jobs could not load</b>The backend may not be running. Please try again.</div>';
+  });
+}
+byId("carPrev").addEventListener("click", function(){ byId("productTrack").scrollBy({left: -380, behavior: "smooth"}); });
+byId("carNext").addEventListener("click", function(){ byId("productTrack").scrollBy({left: 380, behavior: "smooth"}); });
+
+/* ================= Home: featured (closing soon) + brands ================= */
+function loadFeatured(){
+  var grid = byId("featGrid");
+  apiGet("/jobs/expiring/", {page_size: 3}).then(function(d){
+    var jobs = d.results || [];
+    if (!jobs.length) { grid.innerHTML = '<div class="view-empty"><b>No deadlines coming up</b>Listings with an approaching deadline will show up here.</div>'; return; }
+    grid.innerHTML = jobs.map(function(job){
+      return '<article class="feat-card">' +
+        '<div class="feat-body"><h3>' + esc(job.title) + '</h3><p>' + esc(job.company_name || "") + ' · ' + esc(jobLoc(job)) + ' · ' + esc(deadlineText(job)) + '</p>' +
+        '<button class="feat-link" data-feat="' + job.id + '">View job <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="12" x2="20" y2="12"/><polyline points="13 5 20 12 13 19"/></svg></button></div>' +
+      '</article>';
+    }).join("");
+    var byIdMap = {};
+    jobs.forEach(function(j){ byIdMap[j.id] = j; });
+    grid.querySelectorAll("[data-feat]").forEach(function(b){
+      b.addEventListener("click", function(){ openQuickView(parseInt(b.getAttribute("data-feat"), 10), byIdMap); });
+    });
+  }).catch(function(){ grid.innerHTML = '<div class="view-empty"><b>Featured jobs could not load</b>The backend may not be running.</div>'; });
+}
+function loadBrands(){
+  var track = byId("brandTrack");
+  apiGet("/jobs/recent/", {page_size: 12}).then(function(d){
+    var seen = new Set(), names = [];
+    (d.results || []).forEach(function(j){
+      var c = (j.company_name || "").trim();
+      if (c && !seen.has(c)) { seen.add(c); names.push(c); }
+    });
+    names = names.slice(0, 8);
+    if (!names.length) return;
+    var set = '<div class="brand-set">' + names.map(function(n, i){ return '<span class="' + (i % 3 === 1 ? "serif" : (i % 3 === 2 ? "light" : "")) + '">' + esc(n) + '</span>'; }).join("") + '</div>';
+    track.innerHTML = set + set.replace('brand-set"', 'brand-set" aria-hidden="true"');
+    window.dispatchEvent(new Event("resize"));
+  }).catch(function(){});
+}
+
+/* ================= Footer categories ================= */
+function loadFooterCats(){
+  getMeta().then(function(meta){
+    var ul = byId("footCats");
+    ul.innerHTML = '<li><a href="#/search">All jobs</a></li>' +
+      (meta.categories || []).map(function(c){ return '<li><a href="#/search?category=' + encodeURIComponent(c) + '">' + esc(c) + '</a></li>'; }).join("");
+  }).catch(function(){});
+}
+
+/* ================= Search overlay (Medora) ================= */
+function openSearch(){
+  byId("searchOverlay").classList.add("open");
+  document.body.style.overflow = "hidden";
+  renderOverlaySearch("");
+  setTimeout(function(){ byId("searchInput").focus(); }, 80);
+}
+function closeSearch(){ byId("searchOverlay").classList.remove("open"); document.body.style.overflow = ""; }
+var overlayTimer = null;
+function renderOverlaySearch(q){
+  q = (q || "").trim();
+  var box = byId("searchResults");
+  if (!q){
+    apiGet("/jobs/recent/", {page_size: 4}).then(function(d){
+      var jobs = d.results || [];
+      box.innerHTML = '<div class="sr-none" style="padding:0 0 6px;text-align:left">Suggested for you</div>' + jobs.map(overlayItemHTML).join("");
+      bindOverlayItems(box, jobs);
+    }).catch(function(){ box.innerHTML = '<div class="sr-none">Could not load suggestions.</div>'; });
+    return;
+  }
+  if (q.length < 2){ box.innerHTML = '<div class="sr-none">Type at least 2 characters to search.</div>'; return; }
+  apiGet("/jobs/search/", {q: q, page_size: 6}).then(function(d){
+    var jobs = d.results || [];
+    if (!jobs.length){ box.innerHTML = '<div class="sr-none">No jobs match “' + esc(q) + '”. Try “developer”, “designer” or “marketing”.</div>'; return; }
+    box.innerHTML = jobs.map(overlayItemHTML).join("");
+    bindOverlayItems(box, jobs);
+  }).catch(function(){ box.innerHTML = '<div class="sr-none">Search could not load. Please try again.</div>'; });
+}
+function overlayItemHTML(job){
+  return '<button class="sr-item" data-sr="' + job.id + '"><span class="sr-art"' + artStyle(job.job_category) + '></span><span style="text-align:left;min-width:0"><span class="sr-brand">' + esc(job.company_name || "") + '</span><b>' + esc(job.title) + '</b></span><span class="sr-price">' + esc(jobLoc(job)) + '</span></button>';
+}
+function bindOverlayItems(box, jobs){
+  var byIdMap = {};
+  jobs.forEach(function(j){ byIdMap[j.id] = j; });
+  box.querySelectorAll("[data-sr]").forEach(function(b){
+    b.addEventListener("click", function(){ closeSearch(); openQuickView(parseInt(b.getAttribute("data-sr"), 10), byIdMap); });
+  });
+}
+byId("searchPill").addEventListener("click", openSearch);
+byId("searchIconBtn").addEventListener("click", openSearch);
+byId("searchClose").addEventListener("click", closeSearch);
+byId("searchInput").addEventListener("input", function(e){
+  clearTimeout(overlayTimer);
+  overlayTimer = setTimeout(function(){ renderOverlaySearch(e.target.value); }, 250);
+});
+document.querySelectorAll(".search-chips .chip").forEach(function(c){
+  c.addEventListener("click", function(){ byId("searchInput").value = c.getAttribute("data-q"); renderOverlaySearch(c.getAttribute("data-q")); });
+});
+
+/* ================= Quick view (Medora modal, job content) ================= */
+var qvJob = null;
+function syncQmSave(){
+  var on = qvJob && isSaved(qvJob);
+  var s = byId("qmSave");
+  s.textContent = on ? "Saved ✓" : "Save job";
+}
+function openQuickView(id, jobsById){
+  var done = function(job){
+    qvJob = job;
+    setArt(byId("qmArt"), job.job_category);
+    byId("qmBrand").textContent = job.company_name || "Company not stated";
+    byId("qmName").textContent = job.title;
+    byId("qmStars").textContent = "";
+    byId("qmRating").textContent = jobLoc(job) + " · Posted " + fmtDate(job.posted_date);
+    var sal = salaryText(job);
+    byId("qmPrice").textContent = sal || "Salary not specified";
+    byId("qmDesc").innerHTML = formatDescription(job.description) || "<p>No description was provided for this listing. Use the original listing for the full details.</p>";
+    var n = daysToDeadline(job);
+    byId("qmStock").className = "p-stock" + ((n != null && n >= 0 && n <= 7) ? " low" : "");
+    byId("qmStock").innerHTML = "<i></i>" + esc(deadlineText(job));
+    byId("qmCat").textContent = job.job_category || "Other IT Roles";
+    byId("qmType").textContent = job.job_type ? job.job_type.replace(/^\w/, function(c){ return c.toUpperCase(); }) : "Not specified";
+    byId("qmDeadline").textContent = job.deadline ? fmtDate(job.deadline) : "Not stated";
+    syncQmSave();
+    byId("quickModal").classList.add("open");
+    document.body.style.overflow = "hidden";
+  };
+  if (jobsById && jobsById[id]) { done(jobsById[id]); return; }
+  apiGet("/jobs/" + id + "/").then(done).catch(function(){ toast("Could not load that job."); });
+}
+function closeQuickView(){ byId("quickModal").classList.remove("open"); if (!document.querySelector(".drawer.open")) document.body.style.overflow = ""; }
+document.querySelectorAll("[data-close-modal]").forEach(function(b){ b.addEventListener("click", closeQuickView); });
+byId("qmSave").addEventListener("click", function(){ if (qvJob) toggleSave(qvJob).then(function(){ syncQmSave(); }).catch(function(){}); });
+byId("qmApply").addEventListener("click", function(){
+  if (!qvJob) return;
+  var url = qvJob.application_url || qvJob.original_job_url;
+  if (url) window.open(url, "_blank", "noopener");
+});
+byId("qmView").addEventListener("click", function(){ if (qvJob) { closeQuickView(); location.hash = "#/jobs/" + qvJob.id; } });
+
+/* ================= Misc actions (Medora) ================= */
+document.querySelectorAll("[data-demo-link]").forEach(function(a){
+  a.addEventListener("click", function(e){ e.preventDefault(); toast("Nepal IT Job Finder has no social pages yet."); });
+});
+byId("newsForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var v = byId("newsEmail").value.trim();
+  location.hash = v ? "#/search?q=" + encodeURIComponent(v) : "#/search";
+});
+document.addEventListener("keydown", function(e){
+  if (e.key === "Escape") { closeQuickView(); closeSoon(); closeSearch(); closeAllDrawers(); closeMega(); }
+});
+
+/* ================= Router (hash routes, like the old app's paths) ================= */
+function parseHash(){
+  var h = location.hash.replace(/^#/, "");
+  var parts = h.split("?");
+  return {path: parts[0] || "/", query: new URLSearchParams(parts[1] || "")};
+}
+var currentRoute = {name: "home"};
+function route(){
+  closeMega(); closeAllDrawers();
+  var r = parseHash();
+  var name = "home", jobId = null;
+  if (r.path === "/" || r.path === "") name = "home";
+  else if (r.path === "/search") name = "search";
+  else if (r.path.indexOf("/jobs/") === 0) { name = "job"; jobId = r.path.split("/")[2]; }
+  else if (r.path === "/saved") name = "saved";
+  currentRoute = {name: name, jobId: jobId, query: r.query};
+  ["homeView", "view-search", "view-job", "view-saved"].forEach(function(id){
+    var el = byId(id); if (el) el.hidden = true;
+  });
+  var showId = name === "home" ? "homeView" : "view-" + name;
+  var el = byId(showId);
+  if (el) el.hidden = false;
+  document.querySelectorAll("#mainNav .nav-link").forEach(function(a){
+    var nav = a.getAttribute("data-nav");
+    a.classList.toggle("active",
+      (name === "home" && nav === "home") ||
+      (name === "search" && nav === "search") ||
+      (name === "saved" && nav === "saved"));
+  });
+  window.scrollTo(0, 0);
+  if (name === "search") renderSearchView(r.query);
+  else if (name === "job") renderJobView(jobId);
+  else if (name === "saved") renderSavedView();
+}
+function rerenderCurrent(){
+  var r = currentRoute;
+  if (r.name === "search") renderSearchView(r.query);
+  else if (r.name === "job") renderJobView(r.jobId);
+  else if (r.name === "saved") renderSavedView();
+  else loadLatest();
+}
+window.addEventListener("hashchange", route);
+
+/* ================= Search view ================= */
+var searchUIBuilt = false;
+var searchState = null;
+function fillSelect(sel, allLabel, items){
+  var html = '<option value="">' + esc(allLabel) + '</option>';
+  items.forEach(function(it){
+    if (typeof it === "string") html += '<option value="' + esc(it) + '">' + esc(it) + '</option>';
+    else html += '<option value="' + esc(it.value) + '">' + esc(it.label) + '</option>';
+  });
+  sel.innerHTML = html;
+}
+function buildSearchUI(){
+  if (searchUIBuilt) return;
+  getMeta().then(function(meta){
+    fillSelect(byId("svCategory"), "All categories", meta.categories || []);
+    fillSelect(byId("svLocation"), "Any location", meta.locations || []);
+    searchUIBuilt = true;
+    if (searchState) syncSearchUI(searchState);
+  }).catch(function(){});
+}
+function syncSearchUI(f){
+  if (!searchUIBuilt) return;
+  byId("svCategory").value = f.category;
+  byId("svLocation").value = f.location;
+  byId("svSort").value = f.sort;
+}
+function readSearchQuery(query){
+  return {
+    q: query.get("q") || "",
+    category: query.get("category") || "",
+    location: query.get("location") || "",
+    work_arrangement: query.get("work_arrangement") || "",
+    job_type: query.get("job_type") || "",
+    experience_level: query.get("experience_level") || "",
+    sort: query.get("sort") || "newest",
+    page: Math.max(1, parseInt(query.get("page") || "1", 10) || 1),
+    nepali: query.get("nepali") !== "0"
+  };
+}
+function searchHashPatch(patch, resetPage){
+  var r = parseHash();
+  var q = new URLSearchParams(r.query);
+  Object.keys(patch).forEach(function(k){ if (patch[k]) q.set(k, patch[k]); else q.delete(k); });
+  if (resetPage) q.delete("page");
+  var qs = q.toString();
+  location.hash = "#/search" + (qs ? "?" + qs : "");
+}
+function renderSearchChips(f){
+  var box = byId("svChips");
+  var labels = {category: "Category", job_type: "Type", experience_level: "Experience", work_arrangement: "Arrangement", location: "Location", q: "Search"};
+  var chips = [];
+  ["category", "job_type", "experience_level", "work_arrangement", "location", "q"].forEach(function(k){
+    if (f[k]) chips.push({key: k, label: labels[k] + ": " + f[k]});
+  });
+  box.innerHTML = chips.map(function(c){ return '<button class="chip" data-chip="' + c.key + '">' + esc(c.label) + ' ✕</button>'; }).join("");
+  box.querySelectorAll("[data-chip]").forEach(function(b){
+    b.addEventListener("click", function(){ var patch = {}; patch[b.getAttribute("data-chip")] = ""; searchHashPatch(patch, true); });
+  });
+}
+function renderPager(page, totalPages){
+  var el = byId("svPager");
+  if (totalPages <= 1){ el.innerHTML = ""; return; }
+  el.innerHTML = '<button class="car-btn" id="pgPrev" aria-label="Previous page"' + (page <= 1 ? ' disabled style="opacity:.4"' : "") + '><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="20" y1="12" x2="4" y2="12"/><polyline points="11 5 4 12 11 19"/></svg></button>' +
+    '<span class="pg-info">Page ' + page + ' of ' + totalPages + '</span>' +
+    '<button class="car-btn" id="pgNext" aria-label="Next page"' + (page >= totalPages ? ' disabled style="opacity:.4"' : "") + '><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="12" x2="20" y2="12"/><polyline points="13 5 20 12 13 19"/></svg></button>';
+  var prev = byId("pgPrev"), next = byId("pgNext");
+  if (prev) prev.addEventListener("click", function(){ if (page > 1) searchHashPatch({page: String(page - 1)}, false); });
+  if (next) next.addEventListener("click", function(){ if (page < totalPages) searchHashPatch({page: String(page + 1)}, false); });
+}
+function renderSearchView(query){
+  buildSearchUI();
+  var f = readSearchQuery(query);
+  searchState = f;
+  syncSearchUI(f);
+  var tgl = byId("svNepali");
+  tgl.classList.toggle("on", f.nepali);
+  tgl.setAttribute("aria-checked", String(f.nepali));
+  renderSearchChips(f);
+  var grid = byId("svGrid");
+  skeletonGrid(grid, 8);
+  byId("svCount").textContent = "Loading…";
+  byId("svError").innerHTML = "";
+  var need = f.nepali ? nepaliNames() : Promise.resolve([]);
+  need.then(function(names){
+    return fetchJobsFiltered(f, f.q, f.nepali, names);
+  }).then(function(all){
+    var totalPages = Math.max(1, Math.ceil(all.length / PAGE_SIZE));
+    var safePage = Math.min(f.page, totalPages);
+    var pageJobs = all.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+    byId("svCount").textContent = all.length + " job" + (all.length === 1 ? "" : "s") + " found" + (f.nepali ? " from Nepali companies" : "");
+    if (!all.length){
+      grid.innerHTML = '<div class="view-empty" style="grid-column:1/-1"><b>No jobs match</b>' + (f.nepali ? "No Nepali-company jobs match these filters. Try clearing some filters, or turn off “Nepali companies only” to see all sources." : "Try clearing some filters.") + '</div>';
+    } else {
+      renderJobGrid(grid, pageJobs);
+    }
+    renderPager(safePage, totalPages);
+  }).catch(function(err){
+    grid.innerHTML = "";
+    byId("svCount").textContent = "";
+    byId("svError").innerHTML = '<div class="err-note">Could not load jobs: ' + esc(err.message || err) + '</div>';
+    renderPager(1, 1);
+  });
+}
+["svCategory", "svLocation", "svSort"].forEach(function(id){
+  byId(id).addEventListener("change", function(){
+    var map = {svCategory: "category", svLocation: "location", svWork: "work_arrangement", svType: "job_type", svExp: "experience_level", svSort: "sort"};
+    var patch = {}; patch[map[id]] = byId(id).value;
+    searchHashPatch(patch, true);
+  });
+});
+byId("svNepali").addEventListener("click", function(){
+  var f = searchState || readSearchQuery(parseHash().query);
+  searchHashPatch({nepali: f.nepali ? "0" : ""}, true);
+});
+byId("svClear").addEventListener("click", function(){
+  var f = searchState || readSearchQuery(parseHash().query);
+  location.hash = f.nepali ? "#/search" : "#/search?nepali=0";
+});
+
+/* ================= Job details view ================= */
+var jobViewJob = null;
+function syncJobViewButtons(job){
+  var saveBtn = byId("jdSave");
+  saveBtn.textContent = isSaved(job) ? "Saved ✓" : "Save job";
+}
+function renderJobView(id){
+  var wrap = byId("jdWrap");
+  wrap.hidden = true;
+  byId("jdError").innerHTML = "";
+  apiGet("/jobs/" + id + "/").then(function(job){
+    jobViewJob = job;
+    byId("jdTitle").textContent = job.title;
+    byId("jdCompany").textContent = job.company_name || "Company not stated";
+    var badges = ['<span class="chip">' + esc(job.job_category || "Other IT Roles") + '</span>'];
+    if (job.experience_level && job.experience_level.toLowerCase() !== "not specified") badges.push('<span class="chip">' + esc(job.experience_level) + '</span>');
+    if (job.work_arrangement && job.work_arrangement.toLowerCase() !== "not specified") badges.push('<span class="chip">' + esc(job.work_arrangement) + '</span>');
+    if (job.job_type) badges.push('<span class="chip">' + esc(job.job_type.replace(/^\w/, function(c){ return c.toUpperCase(); })) + '</span>');
+    byId("jdBadges").innerHTML = badges.join("");
+    var sal = salaryText(job);
+    byId("jdMeta").innerHTML =
+      '<div><dt>Location</dt><dd>' + esc(jobLoc(job)) + '</dd></div>' +
+      '<div><dt>Posted</dt><dd>' + esc(fmtDate(job.posted_date)) + '</dd></div>' +
+      '<div><dt>Deadline</dt><dd>' + esc(job.deadline ? fmtDate(job.deadline) : "Not stated") + '</dd></div>' +
+      (sal ? '<div><dt>Salary</dt><dd>' + esc(sal) + '</dd></div>' : "") +
+      '<div><dt>Collected</dt><dd>' + esc(fmtDate(job.collected_at)) + '</dd></div>';
+    var skills = skillList(job);
+    byId("jdSkillsWrap").hidden = !skills.length;
+    byId("jdSkills").innerHTML = skills.map(function(s){ return '<span class="sk-chip">' + esc(s) + '</span>'; }).join("");
+    byId("jdDesc").innerHTML = formatDescription(job.description) || "<p>No description was provided for this listing. Use the original listing for the full details.</p>";
+    byId("jdReqWrap").hidden = !job.requirements || job.requirements === job.description;
+    byId("jdReq").innerHTML = formatDescription(job.requirements || "");
+    var applyUrl = job.application_url || job.original_job_url;
+    var applyBtn = byId("jdApply");
+    if (applyUrl){ applyBtn.href = applyUrl; applyBtn.style.display = ""; } else { applyBtn.style.display = "none"; }
+    syncJobViewButtons(job);
+    byId("jdAbout").innerHTML =
+      '<div><dt>Job ID</dt><dd>#' + job.id + '</dd></div>' +
+      '<div><dt>Posted</dt><dd>' + esc(fmtDate(job.posted_date)) + '</dd></div>' +
+      '<div><dt>Last seen</dt><dd>' + esc(fmtDate(job.last_seen_at)) + '</dd></div>' +
+      '<div><dt>Status</dt><dd>' + (job.is_expired ? "Expired" : job.is_active ? "Active" : "Inactive") + '</dd></div>';
+    wrap.hidden = false;
+  }).catch(function(err){
+    byId("jdError").innerHTML = '<div class="err-note">Could not load this job: ' + esc(err.message || err) + '</div>';
+  });
+}
+byId("jdSave").addEventListener("click", function(){ if (jobViewJob) toggleSave(jobViewJob).then(function(){ syncJobViewButtons(jobViewJob); }).catch(function(){}); });
+function copyCurrentLink(){
+  var url = window.location.href;
+  var done = function(){ toast("Job link copied to clipboard."); };
+  if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(done).catch(function(){ fallbackCopy(url); done(); }); }
+  else { fallbackCopy(url); done(); }
+}
+function fallbackCopy(text){
+  var ta = document.createElement("textarea");
+  ta.value = text; document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); } catch (e) {}
+  document.body.removeChild(ta);
+}
+function shareCurrentJob(){
+  if (!jobViewJob) return;
+  if (navigator.share){
+    navigator.share({title: jobViewJob.title, text: jobViewJob.title + " at " + jobViewJob.company_name, url: window.location.href}).catch(function(){});
+  } else copyCurrentLink();
+}
+byId("jdCopy").addEventListener("click", copyCurrentLink);
+byId("jdShare").addEventListener("click", shareCurrentJob);
+
+/* ================= Saved jobs view ================= */
+var savedRows = [];
+function renderSavedView(){
+  var grid = byId("savedGrid");
+  skeletonGrid(grid, 3);
+  byId("savedError").innerHTML = "";
+  Promise.all([
+    apiGet("/bookmarks/", {page_size: 100}),
+    getMeta().catch(function(){ return null; })
+  ]).then(function(res){
+    savedRows = res[0].results || [];
+    var meta = res[1];
+    if (meta) fillSelect(byId("savedCat"), "All categories", meta.categories || []);
+    applySavedFilter();
+  }).catch(function(err){
+    grid.innerHTML = "";
+    byId("savedError").innerHTML = '<div class="err-note">Could not load saved jobs: ' + esc(err.message || err) + '</div>';
+  });
+}
+function applySavedFilter(){
+  var q = (byId("savedQ").value || "").trim().toLowerCase();
+  var cat = byId("savedCat").value;
+  var grid = byId("savedGrid");
+  var rows = savedRows.filter(function(row){
+    if (cat && row.job.job_category !== cat) return false;
+    if (!q) return true;
+    return ((row.job.title || "") + " " + (row.job.company_name || "")).toLowerCase().indexOf(q) > -1;
+  });
+  byId("savedCount").textContent = rows.length + " of " + savedRows.length + " saved";
+  if (!savedRows.length){
+    grid.innerHTML = '<div class="view-empty" style="grid-column:1/-1"><b>No saved jobs yet</b>Use the bookmark button on any job card to save it here.</div>';
+    return;
+  }
+  if (!rows.length){
+    grid.innerHTML = '<div class="view-empty" style="grid-column:1/-1"><b>No saved jobs match</b>Try a different search term or category.</div>';
+    return;
+  }
+  grid.innerHTML = rows.map(function(row){
+    return '<div>' + jobCardHTML(row.job) +
+      '<div style="display:flex;align-items:center;justify-content:space-between;border:1px solid var(--border);border-top:none;border-radius:0 0 20px 20px;background:var(--green-light);padding:10px 18px;font-size:12.5px;color:var(--muted);font-weight:600"><span>Saved ' + esc(fmtDate(row.saved_at)) + (row.notes ? " — " + esc(row.notes) : "") + '</span>' +
+      '<button type="button" class="ci-remove" data-unsave="' + row.id + '">Remove</button></div></div>';
+  }).join("");
+  var byIdMap = {};
+  rows.forEach(function(r){ byIdMap[r.job.id] = r.job; });
+  bindJobCards(grid, byIdMap);
+  grid.querySelectorAll("[data-unsave]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var id = parseInt(b.getAttribute("data-unsave"), 10);
+      apiDelete("/bookmarks/" + id + "/").then(function(){
+        savedMap.forEach(function(v, k){ if (v === id) savedMap.delete(k); });
+        updateBadges(); toast("Removed from saved jobs"); renderSavedView();
+      }).catch(function(){ toast("Could not remove that bookmark."); });
+    });
+  });
+}
+byId("savedQ").addEventListener("input", applySavedFilter);
+byId("savedCat").addEventListener("change", applySavedFilter);
+
+/* ================= Brands marquee (Medora) ================= */
+(function(){
+  var marquee = byId("brandMarquee"), track = byId("brandTrack");
+  if (!marquee || !track) return;
+  var offset = 0, half = 0;
+  var dragging = false, startX = 0, startOffset = 0, lastX = 0, velocity = 0, lastMoveT = 0;
+  var hoverPaused = false, resumeAt = 0, inView = true;
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var SPEED = 42;
+
+  function measure(){ half = track.scrollWidth / 2; wrap(); apply(); }
+  function wrap(){
+    if (!half) return;
+    while (offset <= -half) offset += half;
+    while (offset > 0) offset -= half;
+  }
+  function apply(){ track.style.transform = "translate3d(" + offset + "px,0,0)"; }
+
+  var lastT = null;
+  function tick(t){
+    if (lastT === null) lastT = t;
+    var dt = Math.min(50, t - lastT); lastT = t;
+    if (!dragging && !hoverPaused && !reduceMotion && inView && t > resumeAt) {
+      if (Math.abs(velocity) > 0.02) {
+        offset += velocity * dt;
+        velocity *= Math.pow(0.0015, dt / 1000);
+        if (Math.abs(velocity) < 0.02) velocity = 0;
+      } else {
+        offset -= SPEED * dt / 1000;
+      }
+      wrap(); apply();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  marquee.addEventListener("pointerdown", function(e){
+    dragging = true; velocity = 0;
+    startX = lastX = e.clientX; startOffset = offset; lastMoveT = performance.now();
+    marquee.classList.add("dragging");
+    try { marquee.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  marquee.addEventListener("pointermove", function(e){
+    if (!dragging) return;
+    var now = performance.now(), dt = now - lastMoveT;
+    if (dt > 0) { velocity = (e.clientX - lastX) / dt; lastMoveT = now; }
+    lastX = e.clientX;
+    offset = startOffset + (e.clientX - startX);
+    wrap(); apply();
+  });
+  function endDrag(){
+    if (!dragging) return;
+    dragging = false;
+    marquee.classList.remove("dragging");
+    resumeAt = performance.now() + 1200;
+    velocity = Math.max(-1.4, Math.min(1.4, velocity));
+    if (Math.abs(velocity) < 0.08) velocity = 0;
+  }
+  marquee.addEventListener("pointerup", endDrag);
+  marquee.addEventListener("pointercancel", endDrag);
+  marquee.addEventListener("mouseenter", function(){ hoverPaused = true; });
+  marquee.addEventListener("mouseleave", function(){ hoverPaused = false; });
+  marquee.addEventListener("focus", function(){ hoverPaused = true; });
+  marquee.addEventListener("blur", function(){ hoverPaused = false; });
+  marquee.addEventListener("keydown", function(e){
+    if (e.key === "ArrowLeft") { offset -= 140; wrap(); apply(); resumeAt = performance.now() + 1200; e.preventDefault(); }
+    if (e.key === "ArrowRight") { offset += 140; wrap(); apply(); resumeAt = performance.now() + 1200; e.preventDefault(); }
+  });
+  marquee.addEventListener("dragstart", function(e){ e.preventDefault(); });
+
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function(en){ inView = en[0].isIntersecting; }, {threshold: 0}).observe(marquee);
+  }
+  window.addEventListener("resize", measure);
+  window.addEventListener("load", measure);
+  measure();
+  setTimeout(measure, 400); setTimeout(measure, 1400);
+  requestAnimationFrame(tick);
+})();
+
+/* ================= Init ================= */
+function init(){
+  getMeta().then(function(){ buildMobileNav(); buildHomeChips(); loadFooterCats(); }).catch(function(){ buildMobileNav(); });
+  refreshSaved();
+  loadHero();
+  loadCategories();
+  loadLatest();
+  loadFeatured();
+  loadBrands();
+  route();
+}
+init();
+
+</script>
+</body>
 </html>

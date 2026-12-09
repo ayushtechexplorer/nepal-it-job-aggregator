@@ -15,12 +15,18 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from jobs.models import (
+    NEPALI_SOURCE_NAMES,
     Application,
+    ApplicationStatus,
     Job,
+    JobCategory,
     SavedJob,
     ScraperLog,
+    ScraperLogStatus,
     Source,
+    WorkArrangement,
 )
+from scrapers import source_registry
 from scrapers.sources.himalayas import HimalayasScraper
 
 FIXTURE_PATH = (
@@ -49,7 +55,7 @@ def make_job(**kwargs):
     defaults = {
         "title": "Python Developer Intern",
         "company_name": "Example Tech",
-        "job_category": "Python and Backend",
+        "job_category": "Software Development",
         "job_type": "internship",
         "experience_level": "Internship",
         "location": "Remote — Nepal",
@@ -100,7 +106,7 @@ class ApiTestData(TestCase):
         t = cls.today
         cls.job_intern = make_job(
             title="Python Developer Intern",
-            job_category="Python and Backend",
+            job_category="Software Development",
             job_type="internship",
             experience_level="Internship",
             location="Remote — Nepal",
@@ -116,7 +122,7 @@ class ApiTestData(TestCase):
         )
         cls.job_django = make_job(
             title="Django Developer",
-            job_category="Python and Backend",
+            job_category="Software Development",
             job_type="full-time",
             experience_level="Mid-level",
             location="Remote — Worldwide",
@@ -132,7 +138,7 @@ class ApiTestData(TestCase):
         )
         cls.job_react = make_job(
             title="React Frontend Developer",
-            job_category="Web Development",
+            job_category="Software Development",
             job_type="full-time",
             experience_level="Junior",
             location="Kathmandu",
@@ -148,7 +154,7 @@ class ApiTestData(TestCase):
         )
         cls.job_data = make_job(
             title="Senior Data Scientist",
-            job_category="AI and Data",
+            job_category="AI & Data",
             job_type="full-time",
             experience_level="Senior",
             location="Remote — Worldwide",
@@ -164,7 +170,7 @@ class ApiTestData(TestCase):
         )
         cls.job_qa = make_job(
             title="QA Engineer",
-            job_category="Other IT Roles",
+            job_category="QA & Testing",
             job_type="full-time",
             experience_level="Entry-level",
             location="Lalitpur",
@@ -180,7 +186,7 @@ class ApiTestData(TestCase):
         )
         cls.job_py_eng = make_job(
             title="Junior Python Engineer",
-            job_category="Python and Backend",
+            job_category="Software Development",
             job_type="full-time",
             experience_level="Junior",
             location="Remote — Nepal",
@@ -196,7 +202,7 @@ class ApiTestData(TestCase):
         )
         cls.job_designer = make_job(
             title="Graphic Designer",
-            job_category="Other IT Roles",
+            job_category="UI/UX & Graphic Design",
             job_type="full-time",
             experience_level="Fresher",
             location="Pokhara",
@@ -267,11 +273,16 @@ class JobListTests(ApiTestData):
 
     def test_filter_category(self):
         response = self.client.get(
-            "/api/jobs/", {"category": "Python and Backend"}
+            "/api/jobs/", {"category": "Software Development"}
         )
         self.assertEqual(
             self._ids(response),
-            [self.job_py_eng.id, self.job_django.id, self.job_intern.id],
+            [
+                self.job_py_eng.id,
+                self.job_django.id,
+                self.job_intern.id,
+                self.job_react.id,
+            ],
         )
 
     def test_filter_experience_level(self):
@@ -333,7 +344,7 @@ class JobListTests(ApiTestData):
         response = self.client.get(
             "/api/jobs/",
             {
-                "category": "Python and Backend",
+                "category": "Software Development",
                 "work_arrangement": "Remote",
                 "experience_level": "Junior",
             },
@@ -737,3 +748,102 @@ class DashboardTests(ApiTestData):
         self.assertEqual(data["total_jobs"], 0)
         self.assertEqual(data["jobs_added_today"], 0)
         self.assertIsNone(data["last_sync"])
+
+
+class MetaTests(ApiTestData):
+    """GET /api/meta/ — the filter lists the frontend derives from
+    the backend. Regression guard for the 2026-12-07 bug, when a
+    hardcoded frontend copy of the Nepali list hid three sources."""
+
+    def test_meta_returns_current_lists(self):
+        response = self.client.get("/api/meta/")
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        # The 8 user-approved categories + the Other fallback, in
+        # model order — the exact list the frontend dropdowns show.
+        self.assertEqual(
+            data["categories"],
+            [
+                "Software Development",
+                "Web Development",
+                "Mobile App Development",
+                "AI & Data",
+                "QA & Testing",
+                "DevOps & Cloud",
+                "Cybersecurity & Networking",
+                "UI/UX & Graphic Design",
+                "Other IT Roles",
+            ],
+        )
+        self.assertEqual(data["categories"], [v for v, _ in JobCategory.choices])
+        # The normalizer's parent cities plus Remote and Unknown.
+        self.assertEqual(
+            data["locations"],
+            [
+                "Kathmandu",
+                "Lalitpur",
+                "Bhaktapur",
+                "Pokhara",
+                "Butwal",
+                "Biratnagar",
+                "Chitwan",
+                "Dharan",
+                "Remote",
+                "Unknown",
+            ],
+        )
+        self.assertEqual(
+            data["nepali_sources"],
+            [
+                "F3 Jobs",
+                "InternSathi",
+                "JobAxle",
+                "JobsNepal",
+                "Kumari Job",
+                "Mero Rojgari",
+                "Merojob",
+                "SathiJob",
+            ],
+        )
+        self.assertEqual(set(data["nepali_sources"]), set(NEPALI_SOURCE_NAMES))
+        self.assertEqual(
+            data["work_arrangements"],
+            [v for v, _ in WorkArrangement.choices],
+        )
+        self.assertEqual(
+            [t["value"] for t in data["job_types"]],
+            ["full-time", "part-time", "internship", "contract", "not specified"],
+        )
+        self.assertEqual(
+            data["application_statuses"],
+            [v for v, _ in ApplicationStatus.choices],
+        )
+        self.assertEqual(
+            data["log_statuses"], [v for v, _ in ScraperLogStatus.choices]
+        )
+        self.assertEqual(
+            set(data["collectable_permissions"]),
+            {"Authorized", "Public access permitted"},
+        )
+
+    def test_source_list_flags_nepali_sources(self):
+        response = self.client.get("/api/sources/")
+        self.assertEqual(response.status_code, 200)
+        by_name = {s["source_name"]: s for s in response.json()["results"]}
+        # Fixture rows: Merojob is Nepali, Himalayas is not.
+        self.assertTrue(by_name["Merojob"]["is_nepali"])
+        self.assertFalse(by_name["Himalayas"]["is_nepali"])
+        self.assertFalse(by_name["Jobicy"]["is_nepali"])
+
+    def test_nepali_sources_have_scrapers_except_f3(self):
+        # Every Nepali source except F3 Jobs (no working scraper: its
+        # job pages 404 to automated fetches) must have a registered
+        # scraper, or the toggle would offer a source that never
+        # collects. And every registered scraper name is a known
+        # source — a typo'd registration shows up here, not live.
+        registered = set(source_registry.registered_sources())
+        for name in NEPALI_SOURCE_NAMES:
+            if name == "F3 Jobs":
+                self.assertNotIn(name, registered)
+            else:
+                self.assertIn(name, registered)

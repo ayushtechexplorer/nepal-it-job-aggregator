@@ -19,17 +19,21 @@ from rest_framework.response import Response
 
 from jobs.models import (
     COLLECTABLE_PERMISSIONS,
+    NEPALI_SOURCE_NAMES,
     Application,
+    ApplicationStatus,
     ExperienceLevel,
     Job,
     JobCategory,
     JobType,
     SavedJob,
     ScraperLog,
+    ScraperLogStatus,
     Source,
     WorkArrangement,
 )
 from scrapers import source_registry
+from scrapers.normalizer import NEPAL_CITIES
 from scrapers.base_scraper import (
     SourceDisabled,
     SourceNotCollectable,
@@ -265,19 +269,25 @@ class JobViewSet(viewsets.ReadOnlyModelViewSet):
     @action(detail=False, methods=["get"])
     def internships(self, request):
         qs = self._visible_jobs(request).filter(
-            Q(job_type="internship") | Q(experience_level="Internship")
+            Q(job_type=JobType.INTERNSHIP.value)
+            | Q(experience_level=ExperienceLevel.INTERNSHIP.value)
         )
         return self._paginated_list(self._newest_first(qs))
 
     @action(detail=False, methods=["get"])
     def remote(self, request):
-        qs = self._visible_jobs(request).filter(work_arrangement="Remote")
+        qs = self._visible_jobs(request).filter(
+            work_arrangement=WorkArrangement.REMOTE.value
+        )
         return self._paginated_list(self._newest_first(qs))
 
     @action(detail=False, methods=["get"])
     def fresher(self, request):
         qs = self._visible_jobs(request).filter(
-            experience_level__in=["Fresher", "Entry-level"]
+            experience_level__in=[
+                ExperienceLevel.FRESHER.value,
+                ExperienceLevel.ENTRY_LEVEL.value,
+            ]
         )
         return self._paginated_list(self._newest_first(qs))
 
@@ -525,7 +535,12 @@ def dashboard_statistics(request):
     """Dashboard totals for the frontend (§13)."""
     today = timezone.localdate()
     active = Job.objects.filter(is_active=True, is_expired=False)
-    submitted_statuses = ["Applied", "Interview", "Rejected", "Selected"]
+    submitted_statuses = [
+        ApplicationStatus.APPLIED.value,
+        ApplicationStatus.INTERVIEW.value,
+        ApplicationStatus.REJECTED.value,
+        ApplicationStatus.SELECTED.value,
+    ]
     last_sync = (
         Source.objects.filter(last_successful_sync__isnull=False).aggregate(
             latest=Max("last_successful_sync")
@@ -547,16 +562,61 @@ def dashboard_statistics(request):
             ).count(),
             "active_jobs": active.count(),
             "internships": active.filter(
-                Q(job_type="internship") | Q(experience_level="Internship")
+                Q(job_type=JobType.INTERNSHIP.value)
+                | Q(experience_level=ExperienceLevel.INTERNSHIP.value)
             ).count(),
             "fresher_jobs": active.filter(
-                experience_level__in=["Fresher", "Entry-level"]
+                experience_level__in=[
+                    ExperienceLevel.FRESHER.value,
+                    ExperienceLevel.ENTRY_LEVEL.value,
+                ]
             ).count(),
-            "remote_jobs": active.filter(work_arrangement="Remote").count(),
+            "remote_jobs": active.filter(
+                work_arrangement=WorkArrangement.REMOTE.value
+            ).count(),
             "saved_jobs": SavedJob.objects.count(),
             "applications_submitted": Application.objects.filter(
                 application_status__in=submitted_statuses
             ).count(),
             "last_sync": last_sync,
+        }
+    )
+
+
+@api_view(["GET"])
+def filter_metadata(request):
+    """The filter lists, derived from the backend — never hardcoded
+    in the frontend (see jobs.models.NEPALI_SOURCE_NAMES: a hardcoded
+    frontend copy of the Nepali list hid three sources in Dec 2026).
+
+    categories: JobCategory.choices, in model order.
+    locations: the normalizer's NEPAL_CITIES (the parent cities
+    normalize_location() can return) plus Remote and Unknown.
+    nepali_sources: the Nepali-portal names, sorted.
+    """
+    return Response(
+        {
+            "categories": [value for value, _ in JobCategory.choices],
+            "locations": [*NEPAL_CITIES, "Remote", "Unknown"],
+            "work_arrangements": [
+                value for value, _ in WorkArrangement.choices
+            ],
+            "job_types": [
+                {"value": value, "label": label}
+                for value, label in JobType.choices
+            ],
+            "experience_levels": [
+                value for value, _ in ExperienceLevel.choices
+            ],
+            "application_statuses": [
+                value for value, _ in ApplicationStatus.choices
+            ],
+            "log_statuses": [
+                value for value, _ in ScraperLogStatus.choices
+            ],
+            "collectable_permissions": sorted(
+                p.value for p in COLLECTABLE_PERMISSIONS
+            ),
+            "nepali_sources": sorted(NEPALI_SOURCE_NAMES),
         }
     )

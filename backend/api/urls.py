@@ -22,4 +22,5 @@ urlpatterns = [
         views.dashboard_statistics,
         name="dashboard-statistics",
     ),
+    path("meta/", views.filter_metadata, name="filter-metadata"),
 ]

@@ -7,7 +7,14 @@ through a POST. Bookmarks and applications are the writable resources.
 
 from rest_framework import serializers
 
-from jobs.models import Application, Job, SavedJob, ScraperLog, Source
+from jobs.models import (
+    NEPALI_SOURCE_NAMES,
+    Application,
+    Job,
+    SavedJob,
+    ScraperLog,
+    Source,
+)
 
 
 def _attribution_for(source_name: str):
@@ -41,9 +48,11 @@ class JobSerializer(serializers.ModelSerializer):
             "company_name",
             "normalized_title",
             "job_category",
+            "classification_confidence",
             "job_type",
             "experience_level",
             "location",
+            "original_location",
             "work_arrangement",
             "description",
             "requirements",
@@ -74,6 +83,11 @@ class JobSerializer(serializers.ModelSerializer):
 
 
 class SourceSerializer(serializers.ModelSerializer):
+    # Derived from jobs.models.NEPALI_SOURCE_NAMES — the frontend's
+    # "Nepali companies only" toggle filters on this flag, so a new
+    # Nepali source shows up there with no frontend change.
+    is_nepali = serializers.SerializerMethodField()
+
     class Meta:
         model = Source
         fields = [
@@ -84,6 +98,7 @@ class SourceSerializer(serializers.ModelSerializer):
             "collection_method",
             "permission_status",
             "is_enabled",
+            "is_nepali",
             "collection_interval",
             "last_checked_at",
             "last_successful_sync",
@@ -94,6 +109,9 @@ class SourceSerializer(serializers.ModelSerializer):
             "total_jobs_added",
         ]
         read_only_fields = fields
+
+    def get_is_nepali(self, obj):
+        return obj.source_name in NEPALI_SOURCE_NAMES
 
 
 class ScraperLogSerializer(serializers.ModelSerializer):

@@ -2,27 +2,24 @@ import {
   Bookmark as BookmarkIcon,
   Briefcase,
   ClipboardList,
-  Database,
   LayoutDashboard,
   Menu,
   Moon,
-  ScrollText,
   Search,
   Sun,
+  User,
   X,
 } from "lucide-react";
 import { useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { useTheme } from "../context/ThemeContext";
-import GlobalSearch from "./GlobalSearch";
+import { Modal } from "./ui";
 
 const NAV = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
   { to: "/search", label: "Search Jobs", icon: Search },
   { to: "/saved", label: "Saved Jobs", icon: BookmarkIcon },
   { to: "/applications", label: "Applications", icon: ClipboardList },
-  { to: "/sources", label: "Sources", icon: Database },
-  { to: "/logs", label: "Scraper Logs", icon: ScrollText },
 ];
 
 function LogoMark({ size = "h-9 w-9", icon = "h-5 w-5" }) {
@@ -69,6 +66,7 @@ function NavItems({ onNavigate }) {
 export default function Layout() {
   const { theme, toggleTheme } = useTheme();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const location = useLocation();
 
   return (
@@ -87,10 +85,6 @@ export default function Layout() {
         <nav className="flex flex-col gap-1 p-3">
           <NavItems />
         </nav>
-        <p className="mt-auto p-4 text-xs leading-relaxed text-muted">
-          Jobs come from permitted sources only. Listings link back to the
-          original site to apply.
-        </p>
       </aside>
 
       {/* Mobile drawer */}
@@ -123,7 +117,9 @@ export default function Layout() {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Header: global search + theme toggle, consistent everywhere */}
+        {/* Header: theme toggle, consistent everywhere.
+            (No global search — the dropdown filters on the listing
+            pages do the narrowing.) */}
         <header className="sticky top-0 z-40 border-b border-line bg-surface/90 backdrop-blur">
           <div className="flex items-center gap-2 px-3 py-2.5 sm:px-5">
             <button
@@ -137,12 +133,32 @@ export default function Layout() {
             <div className="flex items-center gap-2 md:hidden">
               <LogoMark size="h-8 w-8" icon="h-4 w-4" />
             </div>
-            <div className="hidden min-w-0 flex-1 justify-center sm:flex">
-              <div className="w-full max-w-xl">
-                <GlobalSearch />
-              </div>
-            </div>
-            <div className="flex-1 sm:hidden" />
+            <div className="flex-1" />
+            {/* Bag icon: shortcut to saved jobs. */}
+            <NavLink
+              to="/saved"
+              aria-label="Saved jobs"
+              title="Saved jobs"
+              className={({ isActive }) =>
+                `flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-2 text-sm font-medium transition-colors hover:border-accent hover:text-accent-ink ${
+                  isActive ? "text-accent-ink" : "text-ink-2"
+                }`
+              }
+            >
+              <Briefcase className="h-4 w-4" />
+              <span className="hidden lg:inline">Saved</span>
+            </NavLink>
+            {/* Person icon: no accounts yet, so show the coming-soon note. */}
+            <button
+              type="button"
+              onClick={() => setAccountOpen(true)}
+              aria-label="Account"
+              title="Account"
+              className="flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-2 text-sm font-medium text-ink-2 transition-colors hover:border-accent hover:text-accent-ink"
+            >
+              <User className="h-4 w-4" />
+              <span className="hidden lg:inline">Account</span>
+            </button>
             <button
               type="button"
               onClick={toggleTheme}
@@ -162,9 +178,6 @@ export default function Layout() {
               </span>
             </button>
           </div>
-          <div className="px-3 pb-2.5 sm:hidden">
-            <GlobalSearch />
-          </div>
         </header>
 
         <main
@@ -175,10 +188,32 @@ export default function Layout() {
         </main>
 
         <footer className="border-t border-line bg-surface px-4 py-3 text-center text-xs text-muted">
-          Nepal IT Job Finder — personal local app. Job data belongs to its
-          original sources; always apply on the original website.
+          Nepal IT Job Finder — personal local app. Always apply on the
+          original website.
         </footer>
       </div>
+
+      {/* Account button: user accounts do not exist yet. */}
+      <Modal
+        open={accountOpen}
+        onClose={() => setAccountOpen(false)}
+        title="Coming soon"
+      >
+        <p className="text-sm leading-relaxed text-ink-2">
+          This feature is coming soon! User accounts and sign-in options are
+          not available yet. For now, you can enjoy our service completely
+          free without signing up or logging in.
+        </p>
+        <div className="mt-5 flex justify-end">
+          <button
+            type="button"
+            onClick={() => setAccountOpen(false)}
+            className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700"
+          >
+            Got it
+          </button>
+        </div>
+      </Modal>
     </div>
   );
 }

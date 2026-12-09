@@ -1,18 +1,17 @@
 import {
+  ArrowRight,
   Briefcase,
   CalendarClock,
   ClipboardList,
   Globe,
   GraduationCap,
-  RefreshCw,
-  Search,
   Users,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { api, formatDate, timeAgo } from "../api/client";
+import { api } from "../api/client";
 import { useAllJobs, useApiError, useBookmarks } from "../hooks";
-import FilterBar, { NEPALI_SOURCES } from "../components/FilterBar";
+import FilterBar from "../components/FilterBar";
 import JobCard from "../components/JobCard";
 import QuickView from "../components/QuickView";
 import StatCard from "../components/StatCard";
@@ -22,7 +21,6 @@ import {
   ExperienceBars,
   JobsOverTimeChart,
   LocationBars,
-  SourceBars,
 } from "../components/charts";
 import { EmptyState, ErrorBanner, Skeleton } from "../components/ui";
 import { useToast } from "../context/ToastContext";
@@ -34,12 +32,11 @@ export default function Dashboard() {
   const [recent, setRecent] = useState([]);
   const [expiring, setExpiring] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [query, setQuery] = useState("");
   const [range, setRange] = useState(14);
   const [quickView, setQuickView] = useState(null);
-  const [dashFilters, setDashFilters] = useState({ category: "", location: "", source: "" });
+  const [dashFilters, setDashFilters] = useState({ category: "", location: "" });
   const [nepali, setNepali] = useState(true);
-  const [sources, setSources] = useState([]);
+  const [meta, setMeta] = useState(null);
   const { error, showError } = useApiError();
   const { savedMap, toggleSave } = useBookmarks();
   const { jobs: allJobs, loading: chartsLoading } = useAllJobs();
@@ -68,13 +65,11 @@ export default function Dashboard() {
   }, [showError]);
 
   useEffect(() => {
-    api.getSources().then((data) => setSources(data.results || [])).catch(() => {});
+    api.getMeta().then(setMeta).catch(() => {});
   }, []);
 
-  const submitSearch = (e) => {
-    e.preventDefault();
+  const browseJobs = () => {
     const params = new URLSearchParams();
-    if (query.trim()) params.set("q", query.trim());
     Object.entries(dashFilters).forEach(([key, value]) => {
       if (value) params.set(key, value);
     });
@@ -85,9 +80,6 @@ export default function Dashboard() {
 
   const handleToggleNepali = (on) => {
     setNepali(on);
-    if (on && dashFilters.source && !NEPALI_SOURCES.includes(dashFilters.source)) {
-      setDashFilters((f) => ({ ...f, source: "" }));
-    }
   };
 
   const handleToggleSave = async (job) => {
@@ -107,39 +99,28 @@ export default function Dashboard() {
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-ink">Dashboard</h1>
         <p className="mt-1 text-sm text-muted">
-          IT jobs and internships collected from permitted sources.
+          IT jobs and internships in Nepal.
         </p>
       </div>
 
       {error && <ErrorBanner message={`Could not load the dashboard: ${error}`} />}
 
-      <form onSubmit={submitSearch} className="space-y-3" role="search">
-        <div className="flex gap-2">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search Python Developer, Django, React…"
-              aria-label="Search jobs"
-              className="w-full rounded-lg border border-line bg-surface py-2.5 pl-10 pr-3 text-sm text-ink outline-none transition-colors placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/20"
-            />
-          </div>
-          <button
-            type="submit"
-            className="rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-emerald-700"
-          >
-            Search
-          </button>
-        </div>
+      <div className="space-y-3">
         <FilterBar
           filters={dashFilters}
           onChange={(patch) => setDashFilters((f) => ({ ...f, ...patch }))}
           nepali={nepali}
           onToggleNepali={handleToggleNepali}
-          sources={sources}
+          meta={meta}
         />
-      </form>
+        <button
+          type="button"
+          onClick={browseJobs}
+          className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-emerald-700"
+        >
+          View jobs <ArrowRight className="h-4 w-4" />
+        </button>
+      </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard icon={Briefcase} label="Total jobs" value={stat("total_jobs") ?? "—"} sub={`${stat("active_jobs") ?? "—"} active`} to="/search" loading={loading} />
@@ -149,14 +130,6 @@ export default function Dashboard() {
         <StatCard icon={Globe} label="Remote jobs" value={stat("remote_jobs") ?? "—"} sub="Remote work arrangement" to="/search?work_arrangement=Remote" loading={loading} />
         <StatCard icon={Briefcase} label="Saved jobs" value={stat("saved_jobs") ?? "—"} sub="Your bookmarks" to="/saved" loading={loading} />
         <StatCard icon={ClipboardList} label="Applications" value={stat("applications_submitted") ?? "—"} sub="Submitted so far" to="/applications" loading={loading} />
-        <StatCard
-          icon={RefreshCw}
-          label="Last sync"
-          value={stats ? timeAgo(stats.last_sync) : "—"}
-          sub={stats?.last_sync ? formatDate(stats.last_sync) : "No sync yet"}
-          to="/sources"
-          loading={loading}
-        />
       </div>
 
       <section aria-label="Analytics">
@@ -202,9 +175,6 @@ export default function Dashboard() {
             <ChartCard title="Jobs by category" subtitle="Share of collected listings" empty={allJobs.length === 0}>
               <CategoryPie jobs={allJobs} />
             </ChartCard>
-            <ChartCard title="Jobs by source" subtitle="Which sites the listings came from" empty={allJobs.length === 0}>
-              <SourceBars jobs={allJobs} />
-            </ChartCard>
             <ChartCard title="Jobs by location" subtitle="Top locations in the collection" empty={allJobs.length === 0}>
               <LocationBars jobs={allJobs} />
             </ChartCard>
@@ -225,23 +195,19 @@ export default function Dashboard() {
           </Link>
         </div>
         {loading ? (
-          <div className="grid gap-3 lg:grid-cols-2">
-            <Skeleton className="h-40" />
-            <Skeleton className="h-40" />
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <Skeleton className="h-72" />
+            <Skeleton className="h-72" />
+            <Skeleton className="h-72" />
           </div>
         ) : recent.length === 0 ? (
           <EmptyState
             icon={Briefcase}
             title="No jobs collected yet"
-            body="Run a sync from the Sources page to collect your first listings."
-            action={
-              <Link to="/sources" className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700">
-                Go to Sources
-              </Link>
-            }
+            body="No listings have been collected yet. Check back soon."
           />
         ) : (
-          <div className="grid gap-3 lg:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {recent.map((job) => (
               <JobCard key={job.id} job={job} saved={savedMap.has(job.id)} onToggleSave={handleToggleSave} onQuickView={setQuickView} />
             ))}
@@ -257,9 +223,10 @@ export default function Dashboard() {
           </Link>
         </div>
         {loading ? (
-          <div className="grid gap-3 lg:grid-cols-2">
-            <Skeleton className="h-40" />
-            <Skeleton className="h-40" />
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <Skeleton className="h-72" />
+            <Skeleton className="h-72" />
+            <Skeleton className="h-72" />
           </div>
         ) : expiring.length === 0 ? (
           <EmptyState
@@ -268,7 +235,7 @@ export default function Dashboard() {
             body="Listings with an approaching deadline will show up here."
           />
         ) : (
-          <div className="grid gap-3 lg:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {expiring.map((job) => (
               <JobCard key={job.id} job={job} saved={savedMap.has(job.id)} onToggleSave={handleToggleSave} onQuickView={setQuickView} />
             ))}

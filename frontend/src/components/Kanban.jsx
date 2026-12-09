@@ -3,6 +3,10 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { formatDate } from "../api/client";
 
+// Column border tone per application status. Presentation only:
+// the keys must match backend jobs.models.ApplicationStatus values
+// (the status list itself comes from GET /api/meta/ via the
+// Applications page, which passes it in as `statuses`).
 const COLUMN_TONE = {
   Interested: "border-line",
   Shortlisted: "border-sky-300 dark:border-sky-800",

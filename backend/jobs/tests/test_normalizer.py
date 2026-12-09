@@ -25,24 +25,27 @@ class TitleNormalizationTests(SimpleTestCase):
 
 
 class CategoryTests(SimpleTestCase):
-    def test_python_goes_to_python_and_backend(self):
+    def test_python_goes_to_software_development(self):
+        # Python alone is never Web Development by itself.
         self.assertEqual(
             normalizer.classify_category("Python Developer"),
-            "Python and Backend",
-        )
-        self.assertEqual(
-            normalizer.classify_category("Django Developer"),
-            "Python and Backend",
+            "Software Development",
         )
 
-    def test_backend_developer_is_web_but_backend_engineer_is_python(self):
+    def test_django_developer_is_web(self):
+        self.assertEqual(
+            normalizer.classify_category("Django Developer"),
+            "Web Development",
+        )
+
+    def test_backend_developer_and_backend_engineer_are_web(self):
         self.assertEqual(
             normalizer.classify_category("Backend Developer"),
             "Web Development",
         )
         self.assertEqual(
             normalizer.classify_category("Backend Engineer"),
-            "Python and Backend",
+            "Web Development",
         )
 
     def test_web_roles(self):
@@ -52,6 +55,7 @@ class CategoryTests(SimpleTestCase):
             "Full Stack Developer",
             "Node.js Developer",
             "PHP Developer",
+            "Web Developer",
         ):
             with self.subTest(title=title):
                 self.assertEqual(
@@ -62,23 +66,39 @@ class CategoryTests(SimpleTestCase):
         for title in (
             "Software Engineer",
             "Junior Software Engineer",
-            "Mobile App Developer",
-            "Android Developer",
+            "Java Software Engineer",
         ):
             with self.subTest(title=title):
                 self.assertEqual(
                     normalizer.classify_category(title), "Software Development"
                 )
 
-    def test_ai_and_data_roles(self):
-        for title in ("Data Analyst", "Machine Learning Engineer", "Data Scientist"):
+    def test_specific_categories_beat_software(self):
+        # A specific role phrase in the title beats the generic
+        # "Developer"/"Engineer" word in the same title.
+        cases = {
+            "Android Developer": "Mobile App Development",
+            "Flutter Developer": "Mobile App Development",
+            "Data Engineer": "AI & Data",
+            "QA Engineer": "QA & Testing",
+            "DevOps Engineer": "DevOps & Cloud",
+            "Security Engineer": "Cybersecurity & Networking",
+            "Network Engineer": "Cybersecurity & Networking",
+            "Game Developer": "Other IT Roles",
+            "Data Analyst": "AI & Data",
+            "Machine Learning Engineer": "AI & Data",
+            "UI/UX Designer": "UI/UX & Graphic Design",
+            "Web Designer": "UI/UX & Graphic Design",
+            "Graphic Designer": "UI/UX & Graphic Design",
+        }
+        for title, expected in cases.items():
             with self.subTest(title=title):
                 self.assertEqual(
-                    normalizer.classify_category(title), "AI and Data"
+                    normalizer.classify_category(title), expected
                 )
 
     def test_other_it_roles_default(self):
-        for title in ("QA Engineer", "DevOps Engineer", "UI/UX Designer", "SEO Specialist"):
+        for title in ("SEO Specialist", "IT Officer", "Content Writer"):
             with self.subTest(title=title):
                 self.assertEqual(
                     normalizer.classify_category(title), "Other IT Roles"
@@ -90,7 +110,7 @@ class CategoryTests(SimpleTestCase):
             normalizer.classify_category(
                 "Developer", "We build with Python and Django."
             ),
-            "Python and Backend",
+            "Web Development",
         )
 
 
@@ -262,8 +282,66 @@ class JobTypeAndArrangementTests(SimpleTestCase):
             "Hybrid",
         )
         self.assertEqual(
-            normalizer.classify_work_arrangement("Kathmandu office"), "Not specified"
+            normalizer.classify_work_arrangement("Kathmandu office"), "Unknown"
         )
+
+    def test_work_from_home_and_fully_remote_are_remote(self):
+        self.assertEqual(
+            normalizer.classify_work_arrangement(
+                "Kathmandu", "This is a work from home role."
+            ),
+            "Remote",
+        )
+        self.assertEqual(
+            normalizer.classify_work_arrangement(
+                "Kathmandu", "Fully remote position."
+            ),
+            "Remote",
+        )
+
+    def test_online_interview_is_not_remote(self):
+        # "Online interview" / "apply online" describe the hiring
+        # process, not where the work happens.
+        self.assertEqual(
+            normalizer.classify_work_arrangement(
+                "Kathmandu",
+                "Apply online. The interview will be an online interview.",
+            ),
+            "Unknown",
+        )
+        self.assertEqual(
+            normalizer.classify_work_arrangement(
+                "Kathmandu", "Our company has an online presence."
+            ),
+            "Unknown",
+        )
+
+    def test_office_days_are_hybrid_and_office_based_is_on_site(self):
+        self.assertEqual(
+            normalizer.classify_work_arrangement(
+                "Kathmandu", "3 days in office, the rest from home."
+            ),
+            "Hybrid",
+        )
+        self.assertEqual(
+            normalizer.classify_work_arrangement(
+                "Kathmandu", "This is an office-based role."
+            ),
+            "On-site",
+        )
+        self.assertEqual(
+            normalizer.classify_work_arrangement(
+                "Kathmandu", "You must attend office every day."
+            ),
+            "On-site",
+        )
+
+    def test_nothing_determines_it_is_unknown_never_guessed(self):
+        self.assertEqual(
+            normalizer.classify_work_arrangement("Kathmandu", "Great team."),
+            "Unknown",
+        )
+        self.assertEqual(normalizer.classify_work_arrangement("", ""), "Unknown")
 
 
 class LocationTests(SimpleTestCase):
@@ -271,9 +349,46 @@ class LocationTests(SimpleTestCase):
         self.assertEqual(normalizer.normalize_location("Kathmandu, Nepal"), "Kathmandu")
         self.assertEqual(normalizer.normalize_location("Pokhara"), "Pokhara")
 
-    def test_unknown_location_kept(self):
-        self.assertEqual(normalizer.normalize_location("Berlin"), "Berlin")
-        self.assertEqual(normalizer.normalize_location("Nepal"), "Nepal - Other")
+    def test_lalitpur_bhaktapur_are_their_own_cities(self):
+        # The earlier merge into Kathmandu was reversed: Lalitpur
+        # and Bhaktapur map to themselves.
+        self.assertEqual(normalizer.normalize_location("Lalitpur"), "Lalitpur")
+        self.assertEqual(normalizer.normalize_location("Bhaktapur, Nepal"), "Bhaktapur")
+        self.assertEqual(normalizer.normalize_location("Patan, Lalitpur"), "Lalitpur")
+
+    def test_area_to_city_mapping(self):
+        cases = {
+            "New Baneshwor": "Kathmandu",
+            "Koteshwor": "Kathmandu",
+            "Putalisadak": "Kathmandu",
+            "Bishalnagar, Kathmandu": "Kathmandu",
+            "Lakhe Chaur Marg, Mid Baneshwor": "Kathmandu",
+            "Budhanilkantha 03": "Kathmandu",
+            "Pulchowk": "Lalitpur",
+            "Jawalakhel": "Lalitpur",
+            "Suryabinayak": "Bhaktapur",
+            "Milanchowk": "Butwal",
+            "Lakeside": "Pokhara",
+        }
+        for raw, expected in cases.items():
+            with self.subTest(raw=raw):
+                self.assertEqual(normalizer.normalize_location(raw), expected)
+
+    def test_remote_is_not_kathmandu(self):
+        self.assertEqual(
+            normalizer.normalize_location("Remote — Worldwide"), "Remote"
+        )
+        self.assertEqual(
+            normalizer.normalize_location("Anywhere in the World"), "Remote"
+        )
+
+    def test_missing_or_unclear_is_unknown(self):
+        self.assertEqual(normalizer.normalize_location(""), "Unknown")
+        self.assertEqual(normalizer.normalize_location("Nepal"), "Unknown")
+        self.assertEqual(normalizer.normalize_location("Nepal - Other"), "Unknown")
+        self.assertEqual(normalizer.normalize_location("Berlin"), "Unknown")
+        self.assertEqual(normalizer.normalize_location("Toronto"), "Unknown")
+        self.assertEqual(normalizer.normalize_location("Nawalparasi"), "Unknown")
 
 
 class SkillsTests(SimpleTestCase):

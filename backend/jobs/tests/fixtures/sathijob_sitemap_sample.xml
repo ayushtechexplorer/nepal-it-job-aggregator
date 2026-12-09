@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Trimmed from a live fetch of https://sathijob.com/sitemap.xml
+(2026-12-07): keeps 2 category pages, 3 IT detail pages (one
+duplicated), and 2 non-IT detail pages. Live, every entry carries
+the same lastmod (the sitemap generation time) — kept as-is here,
+so tests prove ordering comes from the sitemap itself, not lastmod. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://sathijob.com/jobs/it</loc><lastmod>2026-12-07T08:56:58.412Z</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://sathijob.com/jobs/seo</loc><lastmod>2026-12-07T08:56:58.412Z</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://sathijob.com/jobs/sales-officer-1335-midlevel-fulltime-onsite-1</loc><lastmod>2026-12-07T08:56:58.412Z</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://sathijob.com/jobs/marketing-lead-1334-seniorlevel-fulltime-onsite</loc><lastmod>2026-12-07T08:56:58.412Z</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://sathijob.com/jobs/ai-engineer-local-seo-and-backlinking-midlevel-fulltime-remote</loc><lastmod>2026-12-07T08:56:58.412Z</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://sathijob.com/jobs/senior-backend-developer-laravel-and-ai-id-1309-seniorlevel-fulltime-onsite</loc><lastmod>2026-12-07T08:56:58.412Z</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://sathijob.com/jobs/junior-full-stack-developer-id-1142-copy-juniorlevel-fulltime-remote-1</loc><lastmod>2026-12-07T08:56:58.412Z</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://sathijob.com/jobs/junior-full-stack-developer-id-1142-copy-juniorlevel-fulltime-remote-1</loc><lastmod>2026-12-07T08:56:58.412Z</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+</urlset>

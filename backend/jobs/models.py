@@ -11,11 +11,38 @@ from django.utils import timezone
 
 
 class JobCategory(models.TextChoices):
-    WEB_DEVELOPMENT = "Web Development", "Web Development"
+    # The user's 8 categories (approved 2026-12-07, replacing the
+    # earlier 12); Other IT Roles is the fallback bucket only
+    # (see scrapers/normalizer.py).
     SOFTWARE_DEVELOPMENT = "Software Development", "Software Development"
-    PYTHON_AND_BACKEND = "Python and Backend", "Python and Backend"
-    AI_AND_DATA = "AI and Data", "AI and Data"
+    WEB_DEVELOPMENT = "Web Development", "Web Development"
+    MOBILE_APP_DEVELOPMENT = "Mobile App Development", "Mobile App Development"
+    AI_AND_DATA = "AI & Data", "AI & Data"
+    QA_AND_TESTING = "QA & Testing", "QA & Testing"
+    DEVOPS_AND_CLOUD = "DevOps & Cloud", "DevOps & Cloud"
+    CYBERSECURITY_AND_NETWORKING = (
+        "Cybersecurity & Networking",
+        "Cybersecurity & Networking",
+    )
+    UI_UX_AND_GRAPHIC_DESIGN = (
+        "UI/UX & Graphic Design",
+        "UI/UX & Graphic Design",
+    )
     OTHER_IT_ROLES = "Other IT Roles", "Other IT Roles"
+
+
+class ClassificationConfidence(models.TextChoices):
+    """How sure the classifier is about a job's category.
+
+    high: clear title + matching responsibilities/tech.
+    medium: generic title but relevant tech/responsibilities, or a
+    clear title with no corroborating text.
+    low: insufficient or conflicting info (usually Other IT Roles).
+    """
+
+    HIGH = "high", "High"
+    MEDIUM = "medium", "Medium"
+    LOW = "low", "Low"
 
 
 class JobType(models.TextChoices):
@@ -41,7 +68,8 @@ class WorkArrangement(models.TextChoices):
     ON_SITE = "On-site", "On-site"
     HYBRID = "Hybrid", "Hybrid"
     REMOTE = "Remote", "Remote"
-    NOT_SPECIFIED = "Not specified", "Not specified"
+    # Nothing in the listing determines the arrangement: never guess.
+    UNKNOWN = "Unknown", "Unknown"
 
 
 class SourceType(models.TextChoices):
@@ -82,6 +110,31 @@ COLLECTABLE_PERMISSIONS = frozenset(
 )
 
 
+# The Nepali-portal sources. SINGLE SOURCE OF TRUTH for the
+# "Nepali companies only" toggle: the API exposes it (SourceSerializer
+# ``is_nepali`` and ``GET /api/meta/``) and the frontend derives the
+# toggle from the API — it must NEVER be hardcoded in the frontend
+# again. Lesson 2026-12-07: a hardcoded copy in FilterBar.jsx listed
+# only the original 5 Nepali sources, so JobAxle / Mero Rojgari /
+# SathiJob jobs were hidden while the toggle was on. When a Nepali
+# source is added or removed, update this set (and
+# docs/adding-a-source.md) — nothing else needs the list.
+# F3 Jobs has no working scraper (its job pages 404 to automated
+# fetches), so it stays listed but collects nothing.
+NEPALI_SOURCE_NAMES = frozenset(
+    {
+        "JobsNepal",
+        "InternSathi",
+        "F3 Jobs",
+        "Merojob",
+        "Kumari Job",
+        "JobAxle",
+        "Mero Rojgari",
+        "SathiJob",
+    }
+)
+
+
 class Job(models.Model):
     """One job listing, collected from a permitted source."""
 
@@ -93,6 +146,12 @@ class Job(models.Model):
         choices=JobCategory.choices,
         default=JobCategory.OTHER_IT_ROLES,
     )
+    classification_confidence = models.CharField(
+        max_length=10,
+        choices=ClassificationConfidence.choices,
+        default=ClassificationConfidence.LOW,
+        help_text="How sure the classifier is about job_category.",
+    )
     job_type = models.CharField(
         max_length=20, choices=JobType.choices, default=JobType.NOT_SPECIFIED
     )
@@ -102,10 +161,14 @@ class Job(models.Model):
         default=ExperienceLevel.NOT_SPECIFIED,
     )
     location = models.CharField(max_length=200, blank=True, db_index=True)
+    # The location text as the source stated it (e.g. "Pulchowk,
+    # Lalitpur"). ``location`` holds the parent city used by the
+    # filter; this field is what the job details page shows.
+    original_location = models.CharField(max_length=200, blank=True, default="")
     work_arrangement = models.CharField(
         max_length=20,
         choices=WorkArrangement.choices,
-        default=WorkArrangement.NOT_SPECIFIED,
+        default=WorkArrangement.UNKNOWN,
     )
     description = models.TextField(blank=True, default="")
     requirements = models.TextField(blank=True, default="")

@@ -7,8 +7,10 @@ import { Badge, EmptyState, ErrorBanner, Skeleton } from "../components/ui";
 import { useToast } from "../context/ToastContext";
 import { useApiError } from "../hooks";
 
-const STATUSES = ["Interested", "Shortlisted", "Applied", "Interview", "Rejected", "Selected"];
-
+// Status -> badge tone. Presentation only: the keys must match
+// backend jobs.models.ApplicationStatus values. The status LIST
+// itself comes from GET /api/meta/ (see `statuses` below), never a
+// hardcoded copy — Kanban takes it as a prop for the same reason.
 const STATUS_TONE = {
   Interested: "stone",
   Shortlisted: "sky",
@@ -36,6 +38,11 @@ export default function Applications() {
   const [loading, setLoading] = useState(true);
   const [drafts, setDrafts] = useState({});
   const [view, setView] = useState("board");
+  const [meta, setMeta] = useState(null);
+  // Application statuses from GET /api/meta/ (backend
+  // ApplicationStatus). Until meta loads the board/list render no
+  // status columns — the page fetches meta on mount, same as rows.
+  const statuses = meta?.application_statuses || [];
   const { error, showError, setError } = useApiError();
   const { toast } = useToast();
 
@@ -63,6 +70,7 @@ export default function Applications() {
 
   useEffect(() => {
     load();
+    api.getMeta().then(setMeta).catch(() => {});
   }, [load]);
 
   const patchRow = async (id, patch) => {
@@ -158,7 +166,7 @@ export default function Applications() {
           }
         />
       ) : view === "board" ? (
-        <Kanban rows={rows} statuses={STATUSES} onStatusChange={changeStatus} onDelete={remove} />
+        <Kanban rows={rows} statuses={statuses} onStatusChange={changeStatus} onDelete={remove} />
       ) : (
         <div className="grid gap-3">
           {rows.map((row) => {
@@ -197,7 +205,7 @@ export default function Applications() {
                       onChange={(e) => changeStatus(row.id, e.target.value)}
                       className={inputCls}
                     >
-                      {STATUSES.map((s) => (
+                      {statuses.map((s) => (
                         <option key={s} value={s}>{s}</option>
                       ))}
                     </select>

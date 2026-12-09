@@ -11,7 +11,23 @@ function unwrap(promise) {
   return promise.then((res) => res.data);
 }
 
+// GET /api/meta/ is fetched once per page load and shared by every
+// filter dropdown (categories, locations, Nepali sources, …). The
+// promise is cached so parallel callers share the one request; a
+// failed fetch clears the cache so the next caller retries.
+let metaPromise = null;
+
 export const api = {
+  getMeta: () => {
+    if (!metaPromise) {
+      metaPromise = unwrap(client.get("/meta/")).catch((err) => {
+        metaPromise = null;
+        throw err;
+      });
+    }
+    return metaPromise;
+  },
+
   getStats: () => unwrap(client.get("/dashboard/statistics/")),
 
   listJobs: (params = {}) => unwrap(client.get("/jobs/", { params })),
@@ -32,23 +48,6 @@ export const api = {
     return out;
   },
 
-  /** All scraper logs, following pagination. Small local dataset;
-      the Logs page filters client-side over the fetched rows. */
-  fetchAllLogs: async (params = {}) => {
-    const out = [];
-    let page = 1;
-    for (;;) {
-      const data = await unwrap(
-        client.get("/sources/logs/", {
-          params: { ...params, page, page_size: 100 },
-        }),
-      );
-      out.push(...(data.results || []));
-      if (!data.next || page >= 50) break;
-      page += 1;
-    }
-    return out;
-  },
   searchJobs: (q, params = {}) =>
     unwrap(client.get("/jobs/search/", { params: { q, ...params } })),
   getJob: (id) => unwrap(client.get(`/jobs/${id}/`)),
@@ -61,11 +60,13 @@ export const api = {
   getExpiring: (params = {}) =>
     unwrap(client.get("/jobs/expiring/", { params })),
 
+  // getSources stays: Search.jsx derives the Nepali list from it
+  // internally for the "Nepali companies only" toggle — no source
+  // name is ever displayed from it. The per-source admin helpers
+  // (getSource, getLogs, syncSource, toggleSource) were removed
+  // 2026-12-07 with the Sources / Scraper Logs pages: source and
+  // scraper-log info is Django-admin-only now.
   getSources: () => unwrap(client.get("/sources/")),
-  getSource: (id) => unwrap(client.get(`/sources/${id}/`)),
-  getLogs: (params = {}) => unwrap(client.get("/sources/logs/", { params })),
-  syncSource: (id) => unwrap(client.post(`/sources/${id}/sync/`)),
-  toggleSource: (id) => unwrap(client.post(`/sources/${id}/toggle/`)),
 
   getBookmarks: (params = {}) =>
     unwrap(client.get("/bookmarks/", { params })),
@@ -93,32 +94,12 @@ export function formatDate(value) {
   });
 }
 
-export function formatDateTime(value) {
-  if (!value) return "—";
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return value;
-  return d.toLocaleString(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
-
-/** "3 hours ago" style relative time, for last-sync display. */
-export function timeAgo(value) {
-  if (!value) return "Never";
-  const then = new Date(value).getTime();
-  const diff = Date.now() - then;
-  if (Number.isNaN(diff) || diff < 0) return "Just now";
-  const minutes = Math.floor(diff / 60000);
-  if (minutes < 1) return "Just now";
-  if (minutes < 60) return `${minutes} min ago`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours} hr ago`;
-  const days = Math.floor(hours / 24);
-  return `${days} day${days === 1 ? "" : "s"} ago`;
+/** The stored location is the parent city used by the filter; the
+    original text as the source stated it lives in
+    ``original_location`` and is what the job details page shows.
+    Lalitpur and Bhaktapur are their own cities — no valley merge. */
+export function displayLocation(location) {
+  return (location || "").trim();
 }
 
 /** required_skills may arrive as a JSON list or a plain string. */

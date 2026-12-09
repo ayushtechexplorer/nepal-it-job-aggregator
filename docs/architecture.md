@@ -73,11 +73,11 @@ details — nullable where the source does not provide them.
 | title | Raw title as collected |
 | company_name | As collected |
 | normalized_title | Lowercased, trimmed, common variants unified (e.g. "Python Developer" / "Python Dev") |
-| job_category | Choice: Web Development, Software Development, Python and Backend, AI and Data, Other IT Roles (see §3) |
+| job_category | Choice: the 8 user-approved categories (Software Development, Web Development, Mobile App Development, AI & Data, QA & Testing, DevOps & Cloud, Cybersecurity & Networking, UI/UX & Graphic Design) + Other IT Roles fallback (see §3) |
 | job_type | Choice: full-time, part-time, internship, contract, not specified |
 | experience_level | Choice: Internship, Fresher, Entry-level, Junior, Mid-level, Senior, Experienced, Not specified (see §3) |
 | location | Free text as collected, e.g. "Kathmandu" |
-| work_arrangement | Choice: On-site, Hybrid, Remote, Not specified |
+| work_arrangement | Choice: On-site, Hybrid, Remote, Unknown (never guessed — Unknown when nothing in the listing determines it) |
 | description | Full text **only** where reuse is permitted; otherwise a short factual summary |
 | requirements | Free text / extracted list |
 | required_skills | Comma-separated or JSON list of skills found in the listing |
@@ -162,22 +162,35 @@ with fixtures — never tested against live sites.
 
 - **Title:** strip, collapse whitespace, keep original in `title`, store the
   cleaned lowercased form in `normalized_title`. Do not rewrite titles.
-- **Category:** keyword rules over title + description, in this order —
-  Web Development, Software Development, Python and Backend, AI and Data,
-  Other IT Roles. A title containing "developer" is not automatically
-  software development; check description/requirements first.
+- **Category:** keyword rules over title + description, in three
+  passes, in this order — Mobile App Development, QA & Testing,
+  AI & Data, DevOps & Cloud, Cybersecurity & Networking, UI/UX &
+  Graphic Design, Web Development, Software Development,
+  Other IT Roles. Pass 1: a role phrase in the title (specific
+  categories first, Software last, non-tech titles guarded out).
+  Pass 2: the same role phrases restated in the first 300 characters
+  of the description. Pass 3: a tech-stack word in the first 1500
+  characters of the description, only for a generic tech title
+  ("Developer", "Engineer", "Intern"). A title containing
+  "developer" is not automatically software development; a title
+  that names a role is never overridden by a passing mention in the
+  description.
 - **Experience level:** rules over title + requirements text, e.g. "intern"
   → Internship; "junior" → Junior; "0–1 years"/"fresher" → Fresher;
   "entry level" → Entry-level; explicit years (e.g. "5 years") → Experienced
   when ≥ 5, Mid-level for 2–4, Junior for 1–2. Store the original requirement
   text in `requirements`; if unclear, use Not specified — never label a job
   fresher-friendly just because it says "Developer".
-- **Location:** map to Kathmandu, Lalitpur, Bhaktapur, Pokhara, Butwal,
-  Biratnagar, Chitwan, Dharan, Nepal - Other, or keep the raw text when it does
-  not match. Remote jobs are classified separately: `work_arrangement` =
-  Remote, and the job counts as Nepal-eligible only when the listing confirms
-  Nepal-based applicants can apply (or the role is worldwide with no
-  restriction). Never assume an international remote vacancy accepts Nepal
+- **Location:** map to a parent Nepal city (Kathmandu, Lalitpur,
+  Bhaktapur, Pokhara, Butwal, Biratnagar, Chitwan, Dharan — Lalitpur
+  and Bhaktapur are their own cities, not merged into Kathmandu), or
+  Remote, or Unknown when missing / unclear / non-Nepal. The original
+  text is kept in `original_location` and shown on the job details
+  page; `location` holds only the filter value. Remote jobs are
+  classified separately: `work_arrangement` = Remote, and the job
+  counts as Nepal-eligible only when the listing confirms Nepal-based
+  applicants can apply (or the role is worldwide with no restriction).
+  Never assume an international remote vacancy accepts Nepal
   applicants.
 - **Skills:** match description/requirements against a fixed skill vocabulary
   (Python, Django, FastAPI, React, Node.js, …); store only skills actually
@@ -272,6 +285,10 @@ POST   /api/sources/{id}/sync/      manual sync (runs collect() in a thread)
 GET    /api/bookmarks/   POST /api/bookmarks/   DELETE /api/bookmarks/{id}/
 GET    /api/applications/   POST /api/applications/
 PATCH  /api/applications/{id}/      DELETE /api/applications/{id}/
+GET    /api/meta/   filter lists derived from the backend (categories,
+           locations, work arrangements, job types, experience levels,
+           application/log statuses, collectable permissions,
+           Nepali sources) — the frontend never hardcodes these
 GET    /api/dashboard/statistics/   totals, added-today, active, internships,
                                     freshers, remote, saved, applied, last sync
 ```
@@ -371,14 +388,16 @@ README alone.
    existing Django experience; DRF 3.18.3.
 2. **SQLite now, PostgreSQL-ready** — models use only ORM features that
    migrate cleanly; `DATABASE_URL` switch in settings.
-3. **Only 7 of 16 sources are collectable** (5 Authorized + 2 Public access
+3. **13 of 19 investigated sources collect** (9 Authorized + 4 Public access
    permitted). The app is useful with few reliable sources rather than many
    forbidden ones.
 4. **First integration: Himalayas API** — best docs, country filter,
    `expiryDate`; Remote OK is the simplest fallback.
-5. **F3 Jobs is the only collectable Nepal-IT source** — and its individual
-   job fields are unverified (fetch failed), so verify `/jobs` rendering
-   before building its scraper.
+5. **Nepali sources are the 8 portals** JobsNepal, InternSathi, F3 Jobs,
+   Merojob, Kumari Job, JobAxle, Mero Rojgari, SathiJob (single source of
+   truth: `jobs.models.NEPALI_SOURCE_NAMES`, exposed via the API — never
+   hardcoded in the frontend). F3 Jobs has no working scraper (its job
+   pages 404 to automated fetches), so it collects nothing for now.
 6. **No Docker/Redis/Celery** — APScheduler in a separate local process.
 7. **Playwright only if an authorized source needs JS** — none of the
    Authorized sources does (all are API/RSS).

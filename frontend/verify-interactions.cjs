@@ -1,6 +1,6 @@
 /* Interaction checks for the redesigned frontend: search submit,
-   filter change + chips, bookmark from the job page, Sources sync
-   button, quick-view modal, theme toggle, and the Kanban board.
+   filter change + chips, bookmark from the job page, quick-view
+   modal, theme toggle, and the Kanban board.
    Same jsdom approach as verify-render.cjs. Leaves the dev DB clean
    by removing the test bookmark. */
 const { JSDOM, VirtualConsole } = require("jsdom");
@@ -43,14 +43,6 @@ function textOf(window) {
   return (window.document.body.textContent || "").replace(/\s+/g, " ");
 }
 
-function setInputValue(window, input, value) {
-  // React controlled inputs ignore a plain .value assignment; use the
-  // native setter so React's onChange fires.
-  const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set;
-  setter.call(input, value);
-  input.dispatchEvent(new window.Event("input", { bubbles: true }));
-}
-
 function setSelectValue(window, select, value) {
   const setter = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, "value").set;
   setter.call(select, value);
@@ -65,21 +57,32 @@ function setSelectValue(window, select, value) {
   };
   const pass = (name) => console.log(`[PASS] ${name}`);
 
-  // 1. Search submit narrows results (toggle off, so the global list is searched)
+  // 1. No search inputs anywhere on the listing pages or the header;
+  // the job list is a 3-column grid, 12 cards on page 1, each card
+  // with View Details + Apply Now.
   {
     const { dom, errors } = await loadPage("/search?nepali=0");
     const { window } = dom;
     await waitFor(window, () => textOf(window).includes("jobs found"));
-    const input = window.document.querySelector('input[aria-label="Search jobs"]');
-    setInputValue(window, input, "Python");
-    const form = input.closest("form");
-    form.dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
-    const ok = await waitFor(window, () => {
-      const t = textOf(window);
-      return t.includes("jobs found") && !t.includes("Tamil AI Evaluation Specialist");
-    });
-    const countLine = textOf(window).match(/\d+ jobs? found/)?.[0];
-    ok ? pass(`search submit narrows results (${countLine})`) : fail("search submit narrows results", textOf(window).slice(0, 300));
+    const doc = window.document;
+    const noSearchInputs =
+      !doc.querySelector('input[aria-label="Search jobs"]') &&
+      !doc.querySelector('input[aria-label="Global search"]') &&
+      ![...doc.querySelectorAll("input")].some((i) =>
+        (i.placeholder || "").includes("Search"),
+      );
+    const grid = doc.querySelector('[class*="lg:grid-cols-3"]');
+    const cards = doc.querySelectorAll("article");
+    const hasButtons =
+      [...doc.querySelectorAll("a")].some((a) => a.textContent.includes("Apply Now")) &&
+      [...doc.querySelectorAll("a")].some((a) => a.textContent.includes("View Details"));
+    const ok = noSearchInputs && !!grid && cards.length === 12 && hasButtons;
+    ok
+      ? pass(`no search inputs; 3-column grid with 12 cards, View Details + Apply Now`)
+      : fail(
+          "no search inputs / grid / 12 cards",
+          `noSearch=${noSearchInputs} grid=${!!grid} cards=${cards.length} buttons=${hasButtons}`,
+        );
     if (errors.length) console.log("  js errors:", errors.slice(0, 2).join(" | "));
     window.close();
   }
@@ -137,14 +140,14 @@ function setSelectValue(window, select, value) {
   const after = await (await fetch(`${API}/bookmarks/`)).json();
   (after.count === 0 ? pass : fail)("bookmark cleanup (0 saved after)", `count=${after.count}`);
 
-  // 4. Sources page: Sync Now enabled for Himalayas (Authorized + enabled)
+  // 4. Sources / Logs pages are gone (removed 2026-12-07: source
+  // and scraper-log info is Django-admin-only now) — /sources and
+  // /logs must render the "Page not found" fallback, not a page.
   {
     const { dom } = await loadPage("/sources");
     const { window } = dom;
-    await waitFor(window, () => textOf(window).includes("Himalayas"));
-    const btn = [...window.document.querySelectorAll("button")].find((b) => b.textContent.includes("Sync Now"));
-    const ok = btn && !btn.disabled;
-    ok ? pass("Sync Now offered and enabled for Himalayas") : fail("Sync Now offered for Himalayas", btn ? "button disabled" : "button missing");
+    const ok = await waitFor(window, () => textOf(window).includes("Page not found"));
+    ok ? pass("/sources route removed (Page not found)") : fail("/sources route removed", textOf(window).slice(0, 300));
     window.close();
   }
 
@@ -252,10 +255,20 @@ function setSelectValue(window, select, value) {
     // Expected Nepali count, computed from the API per Nepali source so
     // the check stays correct as more jobs are collected.
     let nepaliCount = 0;
-    for (const name of ["JobsNepal", "InternSathi", "F3 Jobs"]) {
+    for (const name of ["JobsNepal", "InternSathi", "F3 Jobs", "Merojob", "Kumari Job"]) {
       nepaliCount += (await (await fetch(`${API}/jobs/?source=${encodeURIComponent(name)}`)).json()).count;
     }
     const totalCount = (await (await fetch(`${API}/jobs/`)).json()).count;
+    // Marker job: a non-Nepali listing on the global page 1 (newest
+    // first) — it shows only when the toggle is OFF.
+    const NEPALI = ["JobsNepal", "InternSathi", "F3 Jobs", "Merojob", "Kumari Job"];
+    const page1 = (
+      await (await fetch(`${API}/jobs/?sort=newest&page_size=12`)).json()
+    ).results || [];
+    const marker = page1.find((j) => !NEPALI.includes(j.source_name))?.title;
+    if (!marker) {
+      fail("Nepali companies only toggle", "no non-Nepali job on page 1 to use as marker");
+    } else {
     const { dom, errors } = await loadPage("/search");
     const { window } = dom;
     await waitFor(window, () => textOf(window).includes("jobs found"));
@@ -264,7 +277,7 @@ function setSelectValue(window, select, value) {
       toggle &&
       toggle.getAttribute("aria-checked") === "true" &&
       textOf(window).includes(`${nepaliCount} job${nepaliCount === 1 ? "" : "s"} found`) &&
-      !textOf(window).includes("Frontend Developer");
+      !textOf(window).includes(marker);
     let offOk = false;
     let backOk = false;
     if (onOk) {
@@ -273,7 +286,7 @@ function setSelectValue(window, select, value) {
         window,
         () =>
           textOf(window).includes(`${totalCount} jobs found`) &&
-          textOf(window).includes("Frontend Developer"),
+          textOf(window).includes(marker),
       );
     }
     if (offOk) {
@@ -287,6 +300,7 @@ function setSelectValue(window, select, value) {
       : fail("Nepali companies only toggle", textOf(window).slice(0, 300));
     if (errors.length) console.log("  js errors:", errors.slice(0, 2).join(" | "));
     window.close();
+    }
   }
 
   // 10. Date filters are gone: no date inputs, no "Posted after" / "Deadline before"
@@ -303,27 +317,112 @@ function setSelectValue(window, select, value) {
     window.close();
   }
 
-  // 11. Filters are inline: Category / Location / Source selects visible
-  // directly under the search input, no hidden filter panel to open.
+  // 11. Filters are inline: Category / Location selects visible
+  // directly under the heading, no hidden filter panel to open.
+  // (The Source select was removed 2026-12-07: source names are
+  // admin-only now; the Nepali toggle still filters by source
+  // internally.)
   {
     const { dom } = await loadPage("/search");
     const { window } = dom;
     await waitFor(window, () => textOf(window).includes("jobs found"));
-    const hasSelects = ["Category", "Location", "Source"].every((label) =>
+    const hasSelects = ["Category", "Location"].every((label) =>
       window.document.querySelector(`select[aria-label="${label}"]`),
     );
+    const noSourceSelect = !window.document.querySelector('select[aria-label="Source"]');
     const noPanelButton = ![...window.document.querySelectorAll("button")].some(
       (b) => b.textContent.trim() === "Filters",
     );
     const noRemoved = ["Job type", "Experience level", "Work arrangement"].every(
       (label) => !window.document.querySelector(`select[aria-label="${label}"]`),
     );
-    hasSelects && noPanelButton && noRemoved
-      ? pass("inline filter bar (Category / Location / Source, no sidebar)")
+    hasSelects && noPanelButton && noRemoved && noSourceSelect
+      ? pass("inline filter bar (Category / Location, no Source select, no sidebar)")
       : fail(
           "inline filter bar",
-          `selects=${hasSelects} noPanelBtn=${noPanelButton} noRemoved=${noRemoved}`,
+          `selects=${hasSelects} noPanelBtn=${noPanelButton} noRemoved=${noRemoved} noSourceSelect=${noSourceSelect}`,
         );
+    window.close();
+  }
+
+  // 12. Kathmandu merge: picking Kathmandu shows Kathmandu + Lalitpur
+  // + Bhaktapur jobs, the Location dropdown has one Kathmandu option,
+  // and cards display Kathmandu (never Lalitpur/Bhaktapur).
+  {
+    // Expected union, computed from the API so the check stays correct
+    // as more jobs are collected.
+    const ids = new Set();
+    for (const loc of ["Kathmandu", "Lalitpur", "Bhaktapur"]) {
+      const data = await (
+        await fetch(`${API}/jobs/?location=${encodeURIComponent(loc)}&page_size=100`)
+      ).json();
+      (data.results || []).forEach((j) => ids.add(j.id));
+    }
+    const expected = ids.size;
+    const { dom } = await loadPage("/search?location=Kathmandu&nepali=0");
+    const { window } = dom;
+    await waitFor(window, () => textOf(window).includes("jobs found"));
+    const t = textOf(window);
+    const locSelect = [...window.document.querySelectorAll("select")].find((s) =>
+      [...s.options].some((o) => o.value === "Kathmandu"),
+    );
+    const options = locSelect ? [...locSelect.options].map((o) => o.value) : [];
+    const countOk = t.includes(`${expected} job${expected === 1 ? "" : "s"} found`);
+    const oneKathmandu =
+      options.includes("Kathmandu") &&
+      !options.includes("Lalitpur") &&
+      !options.includes("Bhaktapur");
+    const cardsMerged = !t.includes("Lalitpur") && !t.includes("Bhaktapur");
+    countOk && oneKathmandu && cardsMerged
+      ? pass(`Kathmandu merge: ${expected} valley jobs, one Kathmandu option, cards show Kathmandu`)
+      : fail(
+          "Kathmandu merge",
+          `countOk=${countOk} (expected ${expected}) oneKathmandu=${oneKathmandu} cardsMerged=${cardsMerged}`,
+        );
+    window.close();
+  }
+
+  // 13. Pagination: 12 cards per page, Next moves to page 2 with
+  // filters preserved.
+  {
+    const { dom } = await loadPage("/search?nepali=0");
+    const { window } = dom;
+    await waitFor(window, () => textOf(window).includes("jobs found"));
+    const page1 = window.document.querySelectorAll("article").length;
+    const nextBtn = [...window.document.querySelectorAll("button")].find(
+      (b) => b.textContent.trim() === "Next",
+    );
+    let page2 = 0;
+    let page2Ok = false;
+    if (nextBtn && !nextBtn.disabled) {
+      nextBtn.click();
+      page2Ok = await waitFor(window, () => textOf(window).includes("page 2 of"));
+      page2 = window.document.querySelectorAll("article").length;
+    }
+    page1 === 12 && page2Ok && page2 === 12
+      ? pass("pagination: 12 cards per page, Next goes to page 2")
+      : fail("pagination", `page1=${page1} page2Ok=${page2Ok} page2=${page2}`);
+    window.close();
+  }
+
+  // 14. Sort options: Latest (Newest first), Oldest, Deadline — and no
+  // "Most relevant" without a search box.
+  {
+    const { dom } = await loadPage("/search?nepali=0");
+    const { window } = dom;
+    await waitFor(window, () => textOf(window).includes("jobs found"));
+    const sortSelect = [...window.document.querySelectorAll("select")].find((s) =>
+      [...s.options].some((o) => o.value === "newest"),
+    );
+    const values = sortSelect ? [...sortSelect.options].map((o) => o.value) : [];
+    const ok =
+      values.includes("newest") &&
+      values.includes("oldest") &&
+      values.includes("deadline") &&
+      !values.includes("relevant");
+    ok
+      ? pass("sort options: Newest / Oldest / Deadline, no Most relevant")
+      : fail("sort options", `values=${values.join(",")}`);
     window.close();
   }
 

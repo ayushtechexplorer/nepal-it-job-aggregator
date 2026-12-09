@@ -114,6 +114,17 @@ class ValidationTests(TestCase):
     def test_valid_job_passes(self):
         self.scraper.validate_job(self.scraper.normalize_job(_raw_job()))
 
+    def test_normalize_job_keeps_lalitpur_and_bhaktapur_separate(self):
+        # Lalitpur/Bhaktapur are their own cities now, NOT merged
+        # into Kathmandu; the original text is preserved.
+        data = self.scraper.normalize_job(_raw_job(location="Lalitpur"))
+        self.assertEqual(data["location"], "Lalitpur")
+        self.assertEqual(data["original_location"], "Lalitpur")
+        data = self.scraper.normalize_job(_raw_job(location="Bhaktapur, Nepal"))
+        self.assertEqual(data["location"], "Bhaktapur")
+        data = self.scraper.normalize_job(_raw_job(location="Pokhara"))
+        self.assertEqual(data["location"], "Pokhara")
+
     def test_missing_title_fails(self):
         data = _raw_job(title="  ")
         with self.assertRaises(InvalidJobError):

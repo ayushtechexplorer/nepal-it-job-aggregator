@@ -1,41 +1,33 @@
-import { Search as SearchIcon, X } from "lucide-react";
+import { X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { api } from "../api/client";
-import FilterBar, { NEPALI_SOURCES } from "../components/FilterBar";
+import FilterBar from "../components/FilterBar";
 import JobCard from "../components/JobCard";
 import Pagination from "../components/Pagination";
 import QuickView from "../components/QuickView";
 import { Chip, EmptyState, ErrorBanner, Skeleton } from "../components/ui";
 import { useToast } from "../context/ToastContext";
-import { useApiError, useBookmarks, useDebounce } from "../hooks";
+import { useApiError, useBookmarks } from "../hooks";
 
-const JOB_TYPES = [
-  { value: "full-time", label: "Full-time" },
-  { value: "part-time", label: "Part-time" },
-  { value: "internship", label: "Internship" },
-  { value: "contract", label: "Contract" },
-  { value: "not specified", label: "Not specified" },
-];
 const SORTS = [
   { value: "newest", label: "Newest first" },
   { value: "oldest", label: "Oldest first" },
   { value: "deadline", label: "Deadline approaching" },
-  { value: "relevant", label: "Most relevant" },
 ];
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 12;
 
 // The Job type / Experience / Arrangement dropdowns were removed from
 // the UI at the user's request, but their URL params still work (the
 // dashboard stat cards link here with them, and the backend still
 // filters on them) — so they stay in the filter state and the chips.
+// There is no search box: the dropdown filters do the narrowing.
 const EMPTY_FILTERS = {
   category: "",
   job_type: "",
   experience_level: "",
   work_arrangement: "",
   location: "",
-  source: "",
   sort: "newest",
 };
 
@@ -45,7 +37,6 @@ const FILTER_LABELS = {
   experience_level: "Experience",
   work_arrangement: "Arrangement",
   location: "Location",
-  source: "Source",
 };
 
 function readParams(searchParams) {
@@ -55,7 +46,6 @@ function readParams(searchParams) {
     if (v) f[key] = v;
   });
   return {
-    q: searchParams.get("q") || "",
     filters: f,
     page: Number(searchParams.get("page") || 1),
     // Nepali companies only is ON by default; ?nepali=0 turns it off.
@@ -77,8 +67,6 @@ function sortJobsClient(jobs, sort) {
       const db = b.deadline || "9999";
       return da < db ? -1 : da > db ? 1 : 0;
     });
-  } else if (sort === "relevant") {
-    // Keep the API's relevance order within each source.
   } else {
     arr.sort((a, b) =>
       dateOf(a) > dateOf(b) ? -1 : dateOf(a) < dateOf(b) ? 1 : b.id - a.id,
@@ -87,28 +75,39 @@ function sortJobsClient(jobs, sort) {
   return arr;
 }
 
-/** Nepali portals only, fetched per source (the API filters by one
-    source at a time) and merged, de-duplicated and sorted here. */
-async function fetchNepaliJobs(q, filters) {
+/** Fetch the full matching list client-side (merged + de-duplicated +
+    sorted) when the API cannot do it in one call: the Nepali toggle
+    fetches per source (the API filters by one source at a time).
+    `nepaliSources` is the list of Nepali source names derived from
+    the API (Source.is_nepali / GET /api/meta/) — never hardcoded:
+    a hardcoded copy hid three sources in Dec 2026.
+    Lalitpur and Bhaktapur are separate location values now, so no
+    valley merge is needed. */
+async function fetchMergedJobs(filters, nepaliSources) {
   const base = {};
-  ["category", "job_type", "experience_level", "work_arrangement", "location"].forEach(
+  ["category", "job_type", "experience_level", "work_arrangement"].forEach(
     (key) => {
       if (filters[key]) base[key] = filters[key];
     },
   );
+  const locations = filters.location ? [filters.location] : [""];
+  // With the toggle on, fetch each Nepali source separately (the
+  // API filters by one source at a time); with it off, one call
+  // with no source filter. Source names never surface in the UI.
+  const sources = nepaliSources ? nepaliSources : [""];
   const out = [];
-  // A chosen Nepali source narrows to that source alone; otherwise all three.
-  const names = filters.source ? [filters.source] : NEPALI_SOURCES;
-  for (const name of names) {
-    let page = 1;
-    for (;;) {
-      const params = { ...base, source: name, page, page_size: 100 };
-      const data = q
-        ? await api.searchJobs(q, params)
-        : await api.listJobs(params);
-      out.push(...(data.results || []));
-      if (!data.next || page >= 10) break;
-      page += 1;
+  for (const name of sources) {
+    for (const loc of locations) {
+      let page = 1;
+      for (;;) {
+        const params = { ...base, page, page_size: 100 };
+        if (name) params.source = name;
+        if (loc) params.location = loc;
+        const data = await api.listJobs(params);
+        out.push(...(data.results || []));
+        if (!data.next || page >= 10) break;
+        page += 1;
+      }
     }
   }
   const seen = new Set();
@@ -120,58 +119,65 @@ async function fetchNepaliJobs(q, filters) {
 
 export default function Search() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { q, filters, page, nepali } = useMemo(
+  const { filters, page, nepali } = useMemo(
     () => readParams(searchParams),
     [searchParams],
   );
-  const [queryInput, setQueryInput] = useState(q);
-  const debouncedQuery = useDebounce(queryInput, 300);
   const [jobs, setJobs] = useState([]);
   const [count, setCount] = useState(0);
   const [loading, setLoading] = useState(false);
   const [sources, setSources] = useState([]);
+  const [sourcesLoaded, setSourcesLoaded] = useState(false);
+  const [meta, setMeta] = useState(null);
   const [quickView, setQuickView] = useState(null);
   const { error, showError, setError } = useApiError();
   const { savedMap, toggleSave } = useBookmarks();
   const { toast } = useToast();
 
-  useEffect(() => {
-    setQueryInput(q);
-  }, [q]);
-
-  // Debounced search: typing updates the URL (and the results) after a pause.
-  useEffect(() => {
-    if (debouncedQuery === q) return;
-    const next = new URLSearchParams(searchParams);
-    if (debouncedQuery.trim()) next.set("q", debouncedQuery.trim());
-    else next.delete("q");
-    next.delete("page");
-    setSearchParams(next);
-  }, [debouncedQuery, q, searchParams, setSearchParams]);
+  // The Nepali source names, derived from the API (Source.is_nepali,
+  // backed by backend/jobs/models.py NEPALI_SOURCE_NAMES) — the
+  // toggle must never fall back to a hardcoded list.
+  const nepaliSources = useMemo(() => {
+    const names = new Set(meta?.nepali_sources || []);
+    return sources
+      .filter((s) => s.is_nepali === true || names.has(s.source_name))
+      .map((s) => s.source_name);
+  }, [sources, meta]);
+  // Job-type labels for the filter chips, from GET /api/meta/.
+  const jobTypes = meta?.job_types || [];
 
   useEffect(() => {
-    api.getSources().then((data) => setSources(data.results || [])).catch(() => {});
+    api
+      .getSources()
+      .then((data) => setSources(data.results || []))
+      .catch(() => {})
+      .finally(() => setSourcesLoaded(true));
+    api.getMeta().then(setMeta).catch(() => {});
   }, []);
 
   const fetchJobs = useCallback(async () => {
+    // With the toggle on, the per-source fetch needs the Nepali list
+    // from the API first — fetching with an empty list would show
+    // zero jobs for a beat. Wait for the sources to load instead.
+    if (nepali && !sourcesLoaded) return;
     setLoading(true);
     setError("");
     try {
+      // Client-side merge when the API can't do it in one call:
+      // Nepali toggle (per-source fetches).
       if (nepali) {
-        const all = await fetchNepaliJobs(q.trim(), filters);
+        const all = await fetchMergedJobs(filters, nepaliSources);
         setCount(all.length);
-        // Clamp the page so a short Nepali list never shows an empty page.
+        // Clamp the page so a short list never shows an empty page.
         const totalPages = Math.max(1, Math.ceil(all.length / PAGE_SIZE));
         const safePage = Math.min(page, totalPages);
         setJobs(all.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE));
       } else {
-        const params = { page, sort: filters.sort };
+        const params = { page, page_size: PAGE_SIZE, sort: filters.sort };
         Object.entries(filters).forEach(([key, value]) => {
           if (key !== "sort" && value) params[key] = value;
         });
-        const data = q.trim()
-          ? await api.searchJobs(q.trim(), params)
-          : await api.listJobs(params);
+        const data = await api.listJobs(params);
         setJobs(data.results || []);
         setCount(data.count || 0);
       }
@@ -182,7 +188,7 @@ export default function Search() {
     } finally {
       setLoading(false);
     }
-  }, [q, filters, page, nepali, setError, showError]);
+  }, [filters, page, nepali, nepaliSources, sourcesLoaded, setError, showError]);
 
   useEffect(() => {
     fetchJobs();
@@ -199,12 +205,7 @@ export default function Search() {
   };
 
   const handleToggleNepali = (on) => {
-    const patch = { nepali: on ? "" : "0" };
-    // A non-Nepali source makes no sense with the toggle on.
-    if (on && filters.source && !NEPALI_SOURCES.includes(filters.source)) {
-      patch.source = "";
-    }
-    updateParams(patch);
+    updateParams({ nepali: on ? "" : "0" });
   };
 
   const handleToggleSave = async (job) => {
@@ -218,63 +219,38 @@ export default function Search() {
   };
 
   const activeChips = [];
-  if (q) activeChips.push({ key: "q", label: `“${q}”` });
   Object.entries(filters).forEach(([key, value]) => {
     if (!value || (key === "sort" && value === "newest")) return;
     const label =
       key === "job_type"
-        ? JOB_TYPES.find((t) => t.value === value)?.label || value
+        ? jobTypes.find((t) => t.value === value)?.label || value
         : value;
     activeChips.push({ key, label: `${FILTER_LABELS[key]}: ${label}` });
   });
 
-  // Clear All clears the search and filters but keeps the listing scope
+  // Clear All clears the filters but keeps the listing scope
   // (the Nepali toggle) as the user set it.
   const clearAll = () => {
-    setQueryInput("");
     setSearchParams(nepali ? {} : { nepali: "0" });
   };
 
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-ink">Search Jobs</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-ink">Job Listings</h1>
         <p className="mt-1 text-sm text-muted">
-          Search by title, company, skills, or keywords — then narrow it down
-          with filters.
+          Browse IT jobs and internships — narrow them down with the filters
+          below.
         </p>
       </div>
 
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          updateParams({ q: queryInput.trim() });
-        }}
-        className="flex gap-2"
-        role="search"
-      >
-        <div className="relative flex-1">
-          <SearchIcon className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-          <input
-            value={queryInput}
-            onChange={(e) => setQueryInput(e.target.value)}
-            placeholder="Python Developer, Django, React…"
-            aria-label="Search jobs"
-            className="w-full rounded-lg border border-line bg-surface py-2.5 pl-10 pr-3 text-sm text-ink outline-none transition-colors placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/20"
-          />
-        </div>
-        <button type="submit" className="rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-emerald-700">
-          Search
-        </button>
-      </form>
-
-      {/* Filters shown directly beneath the search input. */}
+      {/* Filters shown directly beneath the heading. */}
       <FilterBar
         filters={filters}
         onChange={(patch) => updateParams(patch)}
         nepali={nepali}
         onToggleNepali={handleToggleNepali}
-        sources={sources}
+        meta={meta}
       />
 
       {/* Active filters as removable chips */}
@@ -284,14 +260,7 @@ export default function Search() {
             <Chip
               key={chip.key}
               label={chip.label}
-              onRemove={() => {
-                if (chip.key === "q") {
-                  setQueryInput("");
-                  updateParams({ q: "" });
-                } else {
-                  updateParams({ [chip.key]: "" });
-                }
-              }}
+              onRemove={() => updateParams({ [chip.key]: "" })}
             />
           ))}
           <button
@@ -308,8 +277,8 @@ export default function Search() {
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm text-ink-2" aria-live="polite">
             {loading
-              ? "Searching…"
-              : `${count} job${count === 1 ? "" : "s"} found${q ? ` for “${q}”` : ""}${
+              ? "Loading…"
+              : `${count} job${count === 1 ? "" : "s"} found${
                   nepali ? " from Nepali companies" : ""
                 }`}
           </p>
@@ -327,22 +296,24 @@ export default function Search() {
           </label>
         </div>
 
-        {error && <ErrorBanner message={`Search failed: ${error}`} />}
+        {error && <ErrorBanner message={`Could not load jobs: ${error}`} />}
 
         {loading ? (
-          <div className="grid gap-3">
-            <Skeleton className="h-40" />
-            <Skeleton className="h-40" />
-            <Skeleton className="h-40" />
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <Skeleton className="h-72" />
+            <Skeleton className="h-72" />
+            <Skeleton className="h-72" />
+            <Skeleton className="h-72" />
+            <Skeleton className="h-72" />
+            <Skeleton className="h-72" />
           </div>
         ) : jobs.length === 0 && !error ? (
           <EmptyState
-            icon={SearchIcon}
             title="No jobs match"
             body={
               nepali
-                ? "No Nepali-company jobs match. Try a different search term, clear some filters, or turn off “Nepali companies only” to see all sources."
-                : "Try a different search term or clear some filters."
+                ? "No Nepali-company jobs match these filters. Try clearing some filters, or turn off “Nepali companies only” to see all sources."
+                : "Try clearing some filters."
             }
             action={
               activeChips.length > 0 || nepali ? (
@@ -357,7 +328,7 @@ export default function Search() {
             }
           />
         ) : (
-          <div className="grid gap-3">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {jobs.map((job) => (
               <JobCard key={job.id} job={job} saved={savedMap.has(job.id)} onToggleSave={handleToggleSave} onQuickView={setQuickView} />
             ))}

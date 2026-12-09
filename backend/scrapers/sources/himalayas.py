@@ -87,11 +87,8 @@ _COUNTRY_NAMES = {
 
 
 def _plain_text(html: str) -> str:
-    """Sanitized HTML description -> plain text, whitespace collapsed."""
-    if not html:
-        return ""
-    soup = BeautifulSoup(html, "html.parser")
-    return " ".join(soup.get_text(separator=" ").split())
+    """Sanitized HTML description -> plain text, structure kept (see normalizer.plain_text)."""
+    return normalizer.plain_text(html or "")
 
 
 def _is_nepal_eligible(location_restrictions: list) -> bool:

@@ -71,10 +71,15 @@ def get_scraper_class(source_name: str) -> type[BaseScraper] | None:
 from scrapers.sources import (  # noqa: E402,F401
     himalayas,
     internsathi,
+    jobaxle,
     jobicy,
     jobsnepal,
+    kumarijob,
+    merojob,
+    merorojgari,
     remoteok,
     remotive,
+    sathijob,
     weworkremotely,
     workingnomads,
 )

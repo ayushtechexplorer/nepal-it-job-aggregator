@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { api, formatDate, skillList } from "../api/client";
+import { api, displayLocation, formatDate, skillList } from "../api/client";
 import { formatSalary } from "../components/JobCard";
 import { Badge, EmptyState, ErrorBanner, Skeleton, jobBadgeTone } from "../components/ui";
 import { useToast } from "../context/ToastContext";
@@ -157,12 +157,8 @@ export default function JobDetails() {
             <div>
               <dt className="text-muted">Location</dt>
               <dd className="mt-0.5 flex items-center gap-1.5 font-medium text-ink">
-                <MapPin className="h-4 w-4 text-muted" /> {job.location || "Not specified"}
+                <MapPin className="h-4 w-4 text-muted" /> {displayLocation(job.original_location || job.location) || "Not specified"}
               </dd>
-            </div>
-            <div>
-              <dt className="text-muted">Source</dt>
-              <dd className="mt-0.5 font-medium text-ink">{job.source_name || "—"}</dd>
             </div>
             <div>
               <dt className="text-muted">Posted</dt>
@@ -204,7 +200,7 @@ export default function JobDetails() {
             </div>
           ) : (
             <div className="mt-6">
-              <EmptyState title="No description provided" body="This source did not include a description. Use the original listing for the full details." />
+              <EmptyState title="No description provided" body="No description was provided for this listing. Use the original listing for the full details." />
             </div>
           )}
 
@@ -215,32 +211,6 @@ export default function JobDetails() {
             </div>
           )}
 
-          {job.other_source_links && job.other_source_links.length > 0 && (
-            <div className="mt-6">
-              <h2 className="text-sm font-semibold text-ink">Also listed on</h2>
-              <ul className="mt-2 space-y-1">
-                {job.other_source_links.map((link, i) => (
-                  <li key={i}>
-                    <a href={typeof link === "string" ? link : link.url} target="_blank" rel="noreferrer" className="text-sm text-accent-ink hover:underline">
-                      {typeof link === "string" ? link : link.source || link.url}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {job.attribution && (
-            <p className="mt-6 rounded-lg bg-surface-2 px-3 py-2 text-xs text-muted">
-              {job.attribution.url ? (
-                <a href={job.attribution.url} target="_blank" rel="noreferrer" className="text-accent-ink hover:underline">
-                  {job.attribution.text}
-                </a>
-              ) : (
-                job.attribution.text
-              )}
-            </p>
-          )}
         </article>
 
         {/* Sidebar */}
@@ -311,10 +281,6 @@ export default function JobDetails() {
           <div className="rounded-xl border border-line bg-surface p-5 shadow-sm">
             <h2 className="text-sm font-semibold text-ink">About this posting</h2>
             <dl className="mt-3 space-y-2.5 text-sm">
-              <div className="flex justify-between gap-3">
-                <dt className="text-muted">Source</dt>
-                <dd className="font-medium text-ink">{job.source_name || "—"}</dd>
-              </div>
               <div className="flex justify-between gap-3">
                 <dt className="text-muted">Job ID</dt>
                 <dd className="font-medium text-ink">#{job.id}</dd>
