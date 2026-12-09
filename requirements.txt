@@ -1,0 +1,26 @@
+# Nepal IT Job Finder — backend dependencies.
+# Pinned versions verified against PyPI on 2026-12-06.
+# No Docker, Redis, or Celery.
+
+# Core: Django 5.2 LTS + Django REST Framework
+Django==5.2.20
+djangorestframework==3.18.3
+
+# Lets the React dev server (localhost:5173) call the Django API (localhost:8000)
+django-cors-headers==4.9.0
+
+# .env file handling (secrets stay out of git)
+python-dotenv==1.2.4
+
+# Web data collection
+requests==2.34.2
+beautifulsoup4==4.15.0
+feedparser==6.0.14
+
+# Scheduler (separate local process, no Celery/Redis)
+APScheduler==3.11.3
+
+# Note: Playwright is intentionally NOT listed. None of the Authorized
+# sources needs JavaScript rendering (all are API/RSS). Add it only if a
+# future authorized source actually needs it — and only after that
+# source's permission has been verified (see docs/source-inventory.md).
