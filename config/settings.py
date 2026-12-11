@@ -1,8 +1,8 @@
-"""Django settings for the Nepal IT Job Finder backend.
+"""Django settings for Nepal IT Job Finder.
 
 SQLite by default; set DATABASE_URL to switch to PostgreSQL later
 (e.g. DATABASE_URL=postgres://user:pass@localhost:5432/jobfinder).
-Secrets live in the repo-root .env file — never commit it.
+Secrets live in the .env file next to manage.py — never commit it.
 """
 
 import os
@@ -12,9 +12,9 @@ from urllib.parse import unquote, urlparse
 
 from dotenv import load_dotenv
 
-# backend/ is BASE_DIR; the repo root (with .env) is its parent.
+# BASE_DIR is the project folder — manage.py lives here.
 BASE_DIR = Path(__file__).resolve().parent.parent
-load_dotenv(BASE_DIR.parent / ".env")
+load_dotenv(BASE_DIR / ".env")
 
 SECRET_KEY = os.environ.get(
     "DJANGO_SECRET_KEY", "django-insecure-dev-only-change-me"
@@ -27,15 +27,11 @@ ALLOWED_HOSTS = [
     if h.strip()
 ]
 
-# The backend also serves the frontend page on the same port, so the site
-# is same-origin and needs no CORS. In dev, allow the Cloudflare tunnel
+# Django serves the page and the API on the same port, so the site is
+# same-origin and needs no CORS. In dev, allow the Cloudflare tunnel
 # host so the public link (run-tunnel.bat) keeps working.
 if DEBUG:
     ALLOWED_HOSTS += [".trycloudflare.com"]
-
-# Frontend lives next to backend/; Django serves its single page and photos.
-FRONTEND_DIR = BASE_DIR.parent / "frontend"
-FRONTEND_IMAGES_DIR = FRONTEND_DIR / "public" / "images"
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -65,7 +61,7 @@ ROOT_URLCONF = "config.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [],
+        "DIRS": [BASE_DIR / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
@@ -84,7 +80,7 @@ WSGI_APPLICATION = "config.wsgi.application"
 def _database_from_url(url: str) -> dict:
     """Parse DATABASE_URL without an extra dependency.
 
-    Supported: sqlite:///relative/path.db (relative to backend/),
+    Supported: sqlite:///relative/path.db (relative to the project folder),
     sqlite:////absolute/path.db, postgres:// and postgresql://.
     """
     parsed = urlparse(url)
@@ -96,7 +92,7 @@ def _database_from_url(url: str) -> dict:
             db_path = path[1:]
         else:
             # sqlite:///relative/path -> path is /relative/path,
-            # relative to backend/
+            # relative to the project folder
             db_path = str(BASE_DIR / path.lstrip("/"))
         return {"ENGINE": "django.db.backends.sqlite3", "NAME": db_path}
     if scheme in ("postgres", "postgresql"):
@@ -130,6 +126,7 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = "static/"
+STATICFILES_DIRS = [BASE_DIR / "static"]
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

@@ -1,8 +1,8 @@
 @echo off
-:: Nepal IT Job Finder — starts the backend and the scheduler.
-:: The backend also serves the frontend page, so there is no separate
-:: frontend window anymore. Run this file from the repo root, after the
-:: one-time setup in README.md (venv, pip install, migrate).
+:: Nepal IT Job Finder - starts the server and the scheduler.
+:: Django serves the page (templates/index.html) and the API on one port.
+:: Run this file from the project folder, after the one-time setup in
+:: README.md (venv, pip install, migrate).
 :: Closing a window stops that process; Ctrl+C inside a window stops it too.
 
 cd /d "%~dp0"
@@ -15,16 +15,15 @@ if not exist ".venv\Scripts\python.exe" (
     pause
     exit /b 1
 )
-if not exist "backend\db.sqlite3" (
-    echo [NOTE] backend\db.sqlite3 not found. The backend will create it,
+if not exist "db.sqlite3" (
+    echo [NOTE] db.sqlite3 not found. The server will create it,
     echo        but run the migrations first on a fresh clone:
-    echo        cd backend
-    echo        ..\.venv\Scripts\python.exe manage.py migrate
+    echo        .venv\Scripts\python.exe manage.py migrate
     echo.
 )
 
-start "Job Finder - backend" /d "%~dp0backend" cmd /k ""%~dp0.venv\Scripts\python.exe" manage.py runserver"
-start "Job Finder - scheduler" /d "%~dp0backend" cmd /k ""%~dp0.venv\Scripts\python.exe" manage.py run_scheduler"
+start "Job Finder - server" /d "%~dp0" cmd /k ""%~dp0.venv\Scripts\python.exe" manage.py runserver"
+start "Job Finder - scheduler" /d "%~dp0" cmd /k ""%~dp0.venv\Scripts\python.exe" manage.py run_scheduler"
 
 echo.
 echo Both windows started:

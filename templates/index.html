@@ -10,11 +10,11 @@
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Nepal IT Job Finder — IT Jobs &amp; Internships in Nepal" />
 <meta property="og:description" content="Live IT jobs and internships across Nepal — collected daily, organised by category, and linked straight to the original listing." />
-<meta property="og:image" content="/images/hero-office.jpg" />
+<meta property="og:image" content="/static/images/hero-office.jpg" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Nepal IT Job Finder — IT Jobs &amp; Internships in Nepal" />
 <meta name="twitter:description" content="Live IT jobs and internships across Nepal — collected daily, organised by category, and linked straight to the original listing." />
-<meta name="twitter:image" content="/images/hero-office.jpg" />
+<meta name="twitter:image" content="/static/images/hero-office.jpg" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
@@ -450,7 +450,7 @@ footer li a:hover{color:#fff;transform:translateX(4px)}
 .view .sec-head{margin-bottom:26px}
 
 /* Art panels — same slots and sizes as Medora's photos, green gradients instead */
-.hero-art{position:absolute;inset:0;background:linear-gradient(140deg,rgba(157,191,169,.30) 0%,rgba(82,125,104,.22) 48%,rgba(41,75,59,.42) 100%),url(/images/hero-office.jpg),linear-gradient(140deg,#9DBFA9 0%,#527D68 48%,#294B3B 100%);background-size:cover,cover,cover;background-position:center;background-color:#527D68}
+.hero-art{position:absolute;inset:0;background:linear-gradient(140deg,rgba(157,191,169,.30) 0%,rgba(82,125,104,.22) 48%,rgba(41,75,59,.42) 100%),url(/static/images/hero-office.jpg),linear-gradient(140deg,#9DBFA9 0%,#527D68 48%,#294B3B 100%);background-size:cover,cover,cover;background-position:center;background-color:#527D68}
 .hero-art::after{content:"";position:absolute;inset:0;background:radial-gradient(420px 220px at 78% 18%,rgba(255,255,255,.28),transparent 60%),radial-gradient(300px 300px at 12% 88%,rgba(30,56,44,.35),transparent 65%)}
 .mini-art{width:56px;height:56px;border-radius:10px;flex:none;background:linear-gradient(135deg,#EAF1EC,#9DBFA9);display:grid;place-items:center;font-family:var(--serif);font-style:italic;font-size:24px;color:var(--green-dark)}
 .cat-art{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(150deg,#7ba58d,#527D68 55%,#294B3B)}
@@ -458,7 +458,7 @@ footer li a:hover{color:#fff;transform:translateX(4px)}
 .cat-art.v1{background:linear-gradient(150deg,#9DBFA9,#527D68 60%,#1E382C)}
 .cat-art.v2{background:linear-gradient(150deg,#B9D6C2,#527D68 55%,#294B3B)}
 .cat-art.v3{background:linear-gradient(150deg,#6f9c7f,#294B3B 70%,#1E382C)}
-.sol-art{position:absolute;inset:0;background:linear-gradient(120deg,rgba(60,102,80,.30),rgba(41,75,59,.42) 55%,rgba(30,56,44,.55)),url(/images/solutions-seeker.jpg),linear-gradient(120deg,#3c6650,#294B3B 55%,#1E382C);background-size:cover,cover,cover;background-position:center;background-color:#294B3B}
+.sol-art{position:absolute;inset:0;background:linear-gradient(120deg,rgba(60,102,80,.30),rgba(41,75,59,.42) 55%,rgba(30,56,44,.55)),url(/static/images/solutions-seeker.jpg),linear-gradient(120deg,#3c6650,#294B3B 55%,#1E382C);background-size:cover,cover,cover;background-position:center;background-color:#294B3B}
 .sol-art::after{content:"";position:absolute;inset:0;background:radial-gradient(360px 200px at 80% 20%,rgba(255,255,255,.14),transparent 60%)}
 .p-art{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(140deg,#EAF1EC,#B9D6C2 55%,#9DBFA9)}
 .p-art span{font-family:var(--serif);font-style:italic;font-size:64px;color:var(--green-dark)}
@@ -765,7 +765,7 @@ footer li a:hover{color:#fff;transform:translateX(4px)}
   <section>
     <div class="wrap">
       <figure class="testi reveal">
-        <img class="avatar" src="/images/avatar-portrait.jpg" alt="Job seeker" style="background:linear-gradient(135deg,#EAF1EC,#B9D6C2)">
+        <img class="avatar" src="/static/images/avatar-portrait.jpg" alt="Job seeker" style="background:linear-gradient(135deg,#EAF1EC,#B9D6C2)">
         <div>
           <blockquote>“Search live IT jobs and save the ones you like — <span class="serif">all in one place.</span>”</blockquote>
           <figcaption><b>How it works</b> · Browse, save, apply</figcaption>
@@ -998,11 +998,11 @@ function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(
    page reads like the original: bold header on its own line, points
    below it. Newer listings keep real line breaks and "- " bullets from
    the scraper; older flat ones are split at known section headers. */
-var DESC_LIST_SECTIONS = ["role responsibilities", "responsibilities", "requirements", "qualifications", "must-have", "must have", "preferred", "nice to have", "nice-to-have", "benefits", "perks", "what we offer", "what you'll do", "what you will do", "key responsibilities", "roles & rules", "roles and rules"];
+var DESC_LIST_SECTIONS = ["role responsibilities", "responsibilities", "requirements", "qualifications", "must-have", "must have", "preferred", "preferred qualifications", "technical skills", "salary and benefits", "nice to have", "nice-to-have", "benefits", "perks", "what we offer", "what you'll do", "what you will do", "key responsibilities", "roles & rules", "roles and rules"];
 /* Strong headers only ever appear as section titles, so they are matched
    anywhere in flat text. Weak ones are ordinary words, so they only count
    at the start of a sentence. */
-var DESC_STRONG = ["about the job", "about us", "about the company", "about the role", "job description", "role responsibilities", "responsibilities", "what you'll do", "what you will do", "what we are looking for", "qualifications", "requirements", "must-have", "must have", "preferred", "nice to have", "nice-to-have", "benefits", "perks", "what we offer", "how to apply", "application process", "roles & rules", "roles and rules", "automation with n8n", "your responsibilities", "key responsibilities", "who you are", "about you", "resources & support", "resources and support", "what you get", "about the team", "why join us"];
+var DESC_STRONG = ["about the job", "about us", "about the company", "about the role", "job description", "role responsibilities", "responsibilities", "what you'll do", "what you will do", "what we are looking for", "qualifications", "requirements", "must-have", "must have", "preferred qualifications", "preferred", "technical skills", "salary and benefits", "nice to have", "nice-to-have", "benefits", "perks", "what we offer", "how to apply", "application process", "roles & rules", "roles and rules", "automation with n8n", "your responsibilities", "key responsibilities", "who you are", "about you", "resources & support", "resources and support", "what you get", "about the team", "why join us"];
 var DESC_WEAK = ["overview", "background", "the opportunity", "working hours", "compensation", "salary", "location", "the team", "join us", "show:"];
 var DESC_HEADER_WORDS = /^(about|role|responsib|requirement|qualification|benefit|how to|what |the role|your |key |preferred|nice to|must-?have|show|application|automation|overview|background|compensation|salary|location|perks|skills|experience|who you|about you|the team|the opportunity|working hours|resources|what we|join us|why |note)/i;
 function isDescHeader(line){
@@ -1011,6 +1011,8 @@ function isDescHeader(line){
   if (/[.!?]$/.test(t)) return false;
   if (t.indexOf(":") !== -1 && !/:$/.test(t)) return false;
   if (/:$/.test(t)) return true;
+  /* a line starting lowercase is a wrapped sentence fragment, not a title */
+  if (/^[a-z]/.test(t)) return false;
   if (DESC_HEADER_WORDS.test(t)) return true;
   if (t.length <= 45 && t.split(/\s+/).length <= 6) return true;
   return false;
@@ -1075,8 +1077,24 @@ function formatDescFlat(raw){
   var weakPat = DESC_WEAK.slice().sort(sortLong).map(escRe).join("|");
   var reWeak = new RegExp("(^|[.!?][\u201d\"')\\]]?\\s+)(" + weakPat + ")(?=[\\s.,;:!?]|$)", "gi");
   var reStrong = new RegExp("(?<!your |the |our |their |relevant |strong |required |a |an |no |any )\\b(" + strongPat + ")(?=[\\s.,;:!?]|$)", "gi");
-  var marked = raw.replace(reWeak, function(all, sep, head){ return sep + "\u0001" + head + "\u0002"; });
-  marked = marked.replace(reStrong, function(head){ return "\u0001" + head + "\u0002"; });
+  /* strong first, so "Salary and Benefits" is marked whole before the
+     weak "salary" can claim its first word */
+  var marked = raw.replace(reStrong, function(match, head, offset, whole){
+    /* A header word inside a sentence ("understand business requirements
+       and provide...") is not a section title. Real titles start a
+       sentence, end with a colon, or are Capitalised with a capitalised
+       sentence after them. */
+    var before = whole.slice(0, offset).replace(/\s+$/, "");
+    var after = whole.slice(offset + match.length);
+    var atBoundary = !before || /[.!?:;]$/.test(before);
+    if (!atBoundary && !/^\s*:/.test(after)){
+      if (/^[a-z]/.test(match)) return match;
+      var nextWord = (after.match(/^\s*(\S+)/) || [])[1] || "";
+      if (/[a-z]$/.test(before) && /^[a-z]/.test(nextWord)) return match;
+    }
+    return "\u0001" + match + "\u0002";
+  });
+  marked = marked.replace(reWeak, function(all, sep, head){ return sep + "\u0001" + head + "\u0002"; });
   var html = "";
   marked.split("\u0001").forEach(function(chunk){
     if (!chunk) return;
@@ -1103,20 +1121,20 @@ function jobLoc(job){ var v = (job.original_location || job.location || "").trim
 function jobInitial(job){ var c = (job.job_category || "IT").trim(); return c.charAt(0).toUpperCase(); }
 function artVariant(str){ var h = 0; str = String(str || ""); for (var i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) % 997; return h % 4; }
 
-/* ---------- category photos (local /images/, one per category) ----------
+/* ---------- category photos (local /static/images/, one per category) ----------
    Job cards, quick view, search rows, drawer rows and the hero featured
    thumb all reuse these. The green tint keeps the Medora vibe; the old
    gradient stays as the last layer, so a missing photo still shows colour. */
 var CATEGORY_IMAGES = {
-  "Software Development": "/images/category-software.jpg",
-  "Web Development": "/images/category-web.jpg",
-  "Mobile App Development": "/images/category-mobile.jpg",
-  "AI & Data": "/images/category-ai.jpg",
-  "QA & Testing": "/images/category-qa.jpg",
-  "DevOps & Cloud": "/images/category-devops.jpg",
-  "Cybersecurity & Networking": "/images/category-security.jpg",
-  "UI/UX & Graphic Design": "/images/category-design.jpg",
-  "Other IT Roles": "/images/category-other.jpg"
+  "Software Development": "/static/images/category-software.jpg",
+  "Web Development": "/static/images/category-web.jpg",
+  "Mobile App Development": "/static/images/category-mobile.jpg",
+  "AI & Data": "/static/images/category-ai.jpg",
+  "QA & Testing": "/static/images/category-qa.jpg",
+  "DevOps & Cloud": "/static/images/category-devops.jpg",
+  "Cybersecurity & Networking": "/static/images/category-security.jpg",
+  "UI/UX & Graphic Design": "/static/images/category-design.jpg",
+  "Other IT Roles": "/static/images/category-other.jpg"
 };
 function catImage(cat){ return CATEGORY_IMAGES[cat] || CATEGORY_IMAGES["Other IT Roles"]; }
 function artBg(cat){
@@ -1251,7 +1269,7 @@ function renderMega(key){
     col.links.forEach(function(l){ html += '<li><a href="#/search?category=' + encodeURIComponent(l[0]) + '" data-mega-link>' + esc(l[0]) + '<span>' + esc(l[1]) + '</span></a></li>'; });
     html += '</ul></div>';
   });
-  html += '<div class="mega-art" data-mega-shop="categories"><img src="/images/hero-office.jpg" alt=""><div><b>' + esc(m.feat) + '</b><span class="sub">' + esc(m.featSub) + '</span></div></div>';
+  html += '<div class="mega-art" data-mega-shop="categories"><img src="/static/images/hero-office.jpg" alt=""><div><b>' + esc(m.feat) + '</b><span class="sub">' + esc(m.featSub) + '</span></div></div>';
   html += '<div class="mega-note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>Categories come from the live catalogue — new ones appear here automatically.</span></div>';
   megaContent.innerHTML = html;
   megaContent.querySelectorAll("[data-mega-link]").forEach(function(a){
